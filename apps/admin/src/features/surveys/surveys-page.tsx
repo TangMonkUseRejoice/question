@@ -9,7 +9,7 @@ const surveys = listSurveys();
 const STATUS_LABEL = {
   running: '进行中',
   ended: '已结束',
-  draft: '草稿',
+  draft: '草稿'
 } as const;
 
 /**

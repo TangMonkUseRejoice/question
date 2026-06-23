@@ -7,7 +7,7 @@ import type {
   QuotaRow,
   ResponseRecord,
   SelectOption,
-  SurveyRecord,
+  SurveyRecord
 } from './types';
 
 export const surveys: SurveyRecord[] = [
@@ -18,7 +18,7 @@ export const surveys: SurveyRecord[] = [
     period: '2026-06-20 ~ 2026-07-10',
     status: 'running',
     participants: 248,
-    createdAt: '2026-06-20',
+    createdAt: '2026-06-20'
   },
   {
     id: 'q1-satisfaction',
@@ -26,7 +26,7 @@ export const surveys: SurveyRecord[] = [
     period: '2026-03-01 ~ 2026-03-15',
     status: 'ended',
     participants: 512,
-    createdAt: '2026-02-28',
+    createdAt: '2026-02-28'
   },
   {
     id: 'private-deploy',
@@ -34,8 +34,8 @@ export const surveys: SurveyRecord[] = [
     period: '— ~ —',
     status: 'draft',
     participants: 0,
-    createdAt: '2026-06-18',
-  },
+    createdAt: '2026-06-18'
+  }
 ];
 
 export const responseRecords: ResponseRecord[] = [
@@ -55,7 +55,7 @@ export const responseRecords: ResponseRecord[] = [
     channel: '专属链接',
     willingDemo: '是',
     quotaRemark: '客服高峰期需要更高 TPM，期望支持批量缓存。',
-    scenario: 'AI 客服、多轮对话、知识库检索。',
+    scenario: 'AI 客服、多轮对话、知识库检索。'
   },
   {
     id: 'r-2',
@@ -73,7 +73,7 @@ export const responseRecords: ResponseRecord[] = [
     channel: '公开二维码',
     willingDemo: '是',
     quotaRemark: '需要预估日调用量和私有化报价。',
-    scenario: '智能体编排、代码生成、运营分析。',
+    scenario: '智能体编排、代码生成、运营分析。'
   },
   {
     id: 'r-3',
@@ -91,7 +91,7 @@ export const responseRecords: ResponseRecord[] = [
     channel: '专属链接',
     willingDemo: '否',
     quotaRemark: '主要关注稳定输出和价格。',
-    scenario: '题目生成、作文批改、教研素材。',
+    scenario: '题目生成、作文批改、教研素材。'
   },
   {
     id: 'r-4',
@@ -109,7 +109,7 @@ export const responseRecords: ResponseRecord[] = [
     channel: '社群转发',
     willingDemo: '是',
     quotaRemark: '希望重点评估审计、数据隔离和并发能力。',
-    scenario: '研报摘要、风控问答、投研助理。',
+    scenario: '研报摘要、风控问答、投研助理。'
   },
   {
     id: 'r-5',
@@ -127,7 +127,7 @@ export const responseRecords: ResponseRecord[] = [
     channel: '专属链接',
     willingDemo: '否',
     quotaRemark: '需要确认缓存是否适合商品素材批处理。',
-    scenario: '商品文案、客服、直播脚本。',
+    scenario: '商品文案、客服、直播脚本。'
   },
   {
     id: 'r-6',
@@ -145,7 +145,7 @@ export const responseRecords: ResponseRecord[] = [
     channel: '公开二维码',
     willingDemo: '是',
     quotaRemark: '关注代码生成模型的吞吐和上下文长度。',
-    scenario: 'IDE 插件、自动修复、代码解释。',
+    scenario: 'IDE 插件、自动修复、代码解释。'
   },
   {
     id: 'r-7',
@@ -163,7 +163,7 @@ export const responseRecords: ResponseRecord[] = [
     channel: '专属链接',
     willingDemo: '否',
     quotaRemark: '重点关注国产化和私有部署。',
-    scenario: '政策问答、公文处理、知识检索。',
+    scenario: '政策问答、公文处理、知识检索。'
   },
   {
     id: 'r-8',
@@ -181,8 +181,8 @@ export const responseRecords: ResponseRecord[] = [
     channel: '社群转发',
     willingDemo: '否',
     quotaRemark: '先小规模试用，暂不需要缓存。',
-    scenario: '内容生成、营销素材、客服辅助。',
-  },
+    scenario: '内容生成、营销素材、客服辅助。'
+  }
 ];
 
 export const modelItems: ModelItem[] = [
@@ -197,46 +197,46 @@ export const modelItems: ModelItem[] = [
       'gpt-5.4',
       'gpt-5.2',
       'gemini-3-pro-preview',
-      'gemini-2.5-pro',
+      'gemini-2.5-pro'
     ],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力', '场景'],
-    enabled: true,
+    enabled: true
   },
   {
     id: 'deepseek',
     series: 'DeepSeek 系列',
     models: ['deepseek-v4-pro', 'deepseek-v4-flash', 'deepseek-v3.1', 'deepseek-r1'],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力'],
-    enabled: true,
+    enabled: true
   },
   {
     id: 'glm',
     series: 'GLM 系列（智谱）',
     models: ['glm-5.1', 'glm-5'],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力', '场景'],
-    enabled: true,
+    enabled: true
   },
   {
     id: 'qwen',
     series: 'Qwen 系列（阿里）',
     models: ['qwen3.7-max', 'qwen3.7-plus', 'qwen3.6-plus', 'qwen3.5-plus', 'qwen-plus'],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力', '场景'],
-    enabled: true,
+    enabled: true
   },
   {
     id: 'kimi',
     series: 'Kimi 系列（Moonshot）',
     models: ['kimi-k2.6', 'kimi-k2.5'],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力'],
-    enabled: true,
-  },
+    enabled: true
+  }
 ];
 
 export const dashboardMetrics: DashboardMetric[] = [
   { label: '候选模型系列', value: '7', subLabel: '候选模型数', subValue: '23' },
   { label: '需求最高系列', value: 'DeepSeek', subLabel: '累计模型需求', subValue: '537 人次' },
   { label: '需要缓存占比', value: '58%', subLabel: '不确定缓存', subValue: '21%' },
-  { label: '预估日 Token 总量', value: '3,222 亿mil/天', subLabel: '预估峰值 TPM', subValue: '102 亿' },
+  { label: '预估日 Token 总量', value: '3,222 亿mil/天', subLabel: '预估峰值 TPM', subValue: '102 亿' }
 ];
 
 export const heatRows: HeatRow[] = [
@@ -246,7 +246,7 @@ export const heatRows: HeatRow[] = [
   { name: 'Qwen', value: 92 },
   { name: 'Kimi', value: 63 },
   { name: 'MiniMax', value: 50 },
-  { name: 'MiMo', value: 35 },
+  { name: 'MiMo', value: 35 }
 ];
 
 export const quotaRows: QuotaRow[] = [
@@ -256,13 +256,13 @@ export const quotaRows: QuotaRow[] = [
   { modelSeries: 'Qwen 系列', customerCount: 92, dailyToken: '542.8 亿 mil/天', tpm: '17.02 亿', rpm: '43,240', cacheRatio: '49%' },
   { modelSeries: 'Kimi 系列', customerCount: 63, dailyToken: '264.6 亿 mil/天', tpm: '9.45 亿', rpm: '25,830', cacheRatio: '40%' },
   { modelSeries: 'MiniMax 系列', customerCount: 50, dailyToken: '155.0 亿 mil/天', tpm: '4.90 亿', rpm: '18,000', cacheRatio: '38%' },
-  { modelSeries: 'MiMo 系列', customerCount: 35, dailyToken: '84.0 亿 mil/天', tpm: '2.87 亿', rpm: '11,550', cacheRatio: '33%' },
+  { modelSeries: 'MiMo 系列', customerCount: 35, dailyToken: '84.0 亿 mil/天', tpm: '2.87 亿', rpm: '11,550', cacheRatio: '33%' }
 ];
 
 export const cacheSummary: CacheRow[] = [
   { name: '需要缓存能力', value: 58 },
   { name: '不需要', value: 21 },
-  { name: '不确定', value: 21 },
+  { name: '不确定', value: 21 }
 ];
 
 export const cacheSeries: CacheRow[] = [
@@ -272,7 +272,7 @@ export const cacheSeries: CacheRow[] = [
   { name: 'Qwen', value: 49 },
   { name: 'Kimi', value: 40 },
   { name: 'MiniMax', value: 38 },
-  { name: 'MiMo', value: 33 },
+  { name: 'MiMo', value: 33 }
 ];
 
 export const industries: ProfileRow[] = [
@@ -280,7 +280,7 @@ export const industries: ProfileRow[] = [
   { name: '企业服务SaaS', value: 28 },
   { name: '金融', value: 16 },
   { name: '教育', value: 12 },
-  { name: '政企', value: 10 },
+  { name: '政企', value: 10 }
 ];
 
 export const teamSizes: ProfileRow[] = [
@@ -288,7 +288,7 @@ export const teamSizes: ProfileRow[] = [
   { name: '11-50人', value: 70 },
   { name: '51-200人', value: 86 },
   { name: '201-500人', value: 58 },
-  { name: '500人以上', value: 42 },
+  { name: '500人以上', value: 42 }
 ];
 
 export const suppliers: ProfileRow[] = [
@@ -296,7 +296,7 @@ export const suppliers: ProfileRow[] = [
   { name: 'Claude', value: 62 },
   { name: 'Gemini', value: 45 },
   { name: 'DeepSeek', value: 84 },
-  { name: '通义Qwen', value: 55 },
+  { name: '通义Qwen', value: 55 }
 ];
 
 export const modelSeriesOptions: SelectOption[] = [
@@ -307,12 +307,12 @@ export const modelSeriesOptions: SelectOption[] = [
   { label: 'Qwen 系列', value: 'Qwen 系列' },
   { label: 'Kimi 系列', value: 'Kimi 系列' },
   { label: 'MiniMax 系列', value: 'MiniMax 系列' },
-  { label: 'MiMo 系列', value: 'MiMo 系列' },
+  { label: 'MiMo 系列', value: 'MiMo 系列' }
 ];
 
 export const channelOptions: SelectOption[] = [
   { label: '全部渠道', value: 'all' },
   { label: '专属链接', value: '专属链接' },
   { label: '公开二维码', value: '公开二维码' },
-  { label: '社群转发', value: '社群转发' },
+  { label: '社群转发', value: '社群转发' }
 ];

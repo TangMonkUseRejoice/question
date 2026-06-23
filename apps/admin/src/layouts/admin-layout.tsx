@@ -22,17 +22,17 @@ export function AdminLayout({ onLogout }: AdminLayoutProps) {
           href: '/dashboard',
           icon: BarChart3,
           active: location.pathname === '/dashboard',
-          onSelect: () => navigate('/dashboard'),
+          onSelect: () => navigate('/dashboard')
         },
         {
           title: '问卷管理',
           href: '/surveys',
           icon: ClipboardList,
           active: isSurveyPage,
-          onSelect: () => navigate('/surveys'),
-        },
-      ],
-    },
+          onSelect: () => navigate('/surveys')
+        }
+      ]
+    }
   ];
 
   return (

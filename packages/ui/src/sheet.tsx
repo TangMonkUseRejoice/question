@@ -22,7 +22,7 @@ export function SheetContent({
       <DialogPrimitive.Content
         className={cn(
           'fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l bg-background shadow-lg',
-          className,
+          className
         )}
         {...props}
       >

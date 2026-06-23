@@ -21,7 +21,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         className={cn(
           'z-50 min-w-40 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
-          className,
+          className
         )}
         {...props}
       />
@@ -46,7 +46,7 @@ export function DropdownMenuItem({
       className={cn(
         'relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         variant === 'destructive' && 'text-destructive focus:text-destructive',
-        className,
+        className
       )}
       {...props}
     />

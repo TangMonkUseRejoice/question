@@ -9,6 +9,6 @@ export function useAuth() {
   return {
     isAuthed,
     login: () => setIsAuthed(true),
-    logout: () => setIsAuthed(false),
+    logout: () => setIsAuthed(false)
   };
 }

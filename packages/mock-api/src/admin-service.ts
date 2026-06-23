@@ -11,7 +11,7 @@ import {
   responseRecords,
   suppliers,
   surveys,
-  teamSizes,
+  teamSizes
 } from './data';
 import type { ResponseQuery } from './types';
 
@@ -32,9 +32,9 @@ export const getDashboardOverview = (_surveyId?: string) => ({
     cacheSeries,
     industries,
     teamSizes,
-    suppliers,
+    suppliers
   },
-  responseRecords,
+  responseRecords
 });
 
 /**
@@ -47,7 +47,7 @@ export const listModelItems = () => modelItems;
  */
 export const getDashboardFilters = () => ({
   modelSeriesOptions,
-  channelOptions,
+  channelOptions
 });
 
 /**
@@ -75,7 +75,7 @@ export const listResponseRecords = (query: ResponseQuery = {}) => {
     records: filtered.slice(start, start + pageSize),
     total: filtered.length,
     page,
-    pageSize,
+    pageSize
   };
 };
 

@@ -6,7 +6,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  cn,
+  cn
 } from '@questionnaire/ui';
 import { Command, LogOut, Menu } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
@@ -44,7 +44,7 @@ export function AdminShell({
   children,
   headerTitle = '调研管理',
   userName = 'admin',
-  onLogout,
+  onLogout
 }: AdminShellProps) {
   return (
     <div className="min-h-screen bg-muted/30 text-foreground lg:grid lg:grid-cols-[216px_minmax(0,1fr)]">
@@ -59,21 +59,21 @@ export function AdminShell({
           </div>
         </div>
         <nav className="space-y-5 px-2.5 py-4">
-          {navGroups.map((group) => (
+          {navGroups.map(group => (
             <div key={group.title}>
               <div className="px-2.5 pb-2 text-xs font-medium text-muted-foreground">{group.title}</div>
               <div className="space-y-1">
-                {group.items.map((item) => (
+                {group.items.map(item => (
                   <a
                     key={item.href}
                     href={item.href}
-                    onClick={(event) => {
+                    onClick={event => {
                       event.preventDefault();
                       item.onSelect?.();
                     }}
                     className={cn(
                       'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                      item.active && 'bg-sidebar-accent text-sidebar-accent-foreground',
+                      item.active && 'bg-sidebar-accent text-sidebar-accent-foreground'
                     )}
                   >
                     <item.icon className="size-4" />

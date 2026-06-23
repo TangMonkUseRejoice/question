@@ -1,4 +1,4 @@
-import { Button, Checkbox, CheckboxGroup, Radio, RadioGroup, Text, Textarea, View } from "@tarojs/components"
+import { Button, Checkbox, CheckboxGroup, Radio, RadioGroup, Text, Textarea, View } from '@tarojs/components';
 import {
   getCompletionPercent,
   surveys,
@@ -6,28 +6,28 @@ import {
   type AnswerValue,
   type SurveyAnswers,
   type SurveyQuestion
-} from "@questionnaire/survey-core"
-import { useMemo, useState } from "react"
-import "./index.css"
+} from '@questionnaire/survey-core';
+import { useMemo, useState } from 'react';
+import './index.css';
 
-const survey = surveys.find((item) => item.status === "published") ?? surveys[0]
+const survey = surveys.find(item => item.status === 'published') ?? surveys[0];
 
 export default function IndexPage() {
-  const [answers, setAnswers] = useState<SurveyAnswers>({})
-  const [showErrors, setShowErrors] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
-  const errors = useMemo(() => validateSurveyAnswers(survey, answers), [answers])
-  const errorMap = new Map(errors.map((error) => [error.questionId, error.message]))
-  const progress = getCompletionPercent(survey, answers)
+  const [answers, setAnswers] = useState<SurveyAnswers>({});
+  const [showErrors, setShowErrors] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const errors = useMemo(() => validateSurveyAnswers(survey, answers), [answers]);
+  const errorMap = new Map(errors.map(error => [error.questionId, error.message]));
+  const progress = getCompletionPercent(survey, answers);
 
   function updateAnswer(questionId: string, value: AnswerValue) {
-    setAnswers((current) => ({ ...current, [questionId]: value }))
+    setAnswers(current => ({ ...current, [questionId]: value }));
   }
 
   function submit() {
-    setShowErrors(true)
+    setShowErrors(true);
     if (errors.length === 0) {
-      setSubmitted(true)
+      setSubmitted(true);
     }
   }
 
@@ -43,7 +43,7 @@ export default function IndexPage() {
           </Button>
         </View>
       </View>
-    )
+    );
   }
 
   return (
@@ -69,7 +69,7 @@ export default function IndexPage() {
             question={question}
             value={answers[question.id]}
             error={showErrors ? errorMap.get(question.id) : undefined}
-            onChange={(value) => updateAnswer(question.id, value)}
+            onChange={value => updateAnswer(question.id, value)}
           />
         ))}
       </View>
@@ -80,7 +80,7 @@ export default function IndexPage() {
         </Button>
       </View>
     </View>
-  )
+  );
 }
 
 function QuestionBlock({
@@ -97,7 +97,7 @@ function QuestionBlock({
   onChange: (value: AnswerValue) => void
 }) {
   return (
-    <View className={`question-card ${error ? "question-card-error" : ""}`}>
+    <View className={`question-card ${error ? 'question-card-error' : ''}`}>
       <View className="question-header">
         <Text className="question-index">{index + 1}</Text>
         <View className="question-title-wrap">
@@ -109,9 +109,9 @@ function QuestionBlock({
         </View>
       </View>
 
-      {question.type === "single" ? (
-        <RadioGroup className="choice-list" onChange={(event) => onChange(event.detail.value)}>
-          {question.options.map((option) => (
+      {question.type === 'single' ? (
+        <RadioGroup className="choice-list" onChange={event => onChange(event.detail.value)}>
+          {question.options.map(option => (
             <View key={option.id} className="choice-item">
               <Radio value={option.value} checked={value === option.value}>
                 {option.label}
@@ -121,14 +121,14 @@ function QuestionBlock({
         </RadioGroup>
       ) : null}
 
-      {question.type === "multiple" ? (
+      {question.type === 'multiple' ? (
         <CheckboxGroup
           className="choice-list"
-          onChange={(event) => {
-            onChange(event.detail.value)
+          onChange={event => {
+            onChange(event.detail.value);
           }}
         >
-          {question.options.map((option) => (
+          {question.options.map(option => (
             <View key={option.id} className="choice-item">
               <Checkbox value={option.value} checked={Array.isArray(value) && value.includes(option.value)}>
                 {option.label}
@@ -138,12 +138,12 @@ function QuestionBlock({
         </CheckboxGroup>
       ) : null}
 
-      {question.type === "rating" ? (
+      {question.type === 'rating' ? (
         <View className="rating-list">
-          {Array.from({ length: question.max - question.min + 1 }, (_, offset) => question.min + offset).map((score) => (
+          {Array.from({ length: question.max - question.min + 1 }, (_, offset) => question.min + offset).map(score => (
             <Button
               key={score}
-              className={`rating-button ${value === score ? "rating-button-active" : ""}`}
+              className={`rating-button ${value === score ? 'rating-button-active' : ''}`}
               onClick={() => onChange(score)}
             >
               {score}
@@ -152,17 +152,17 @@ function QuestionBlock({
         </View>
       ) : null}
 
-      {question.type === "text" ? (
+      {question.type === 'text' ? (
         <Textarea
           className="textarea"
           maxlength={question.maxLength ?? 500}
           placeholder={question.placeholder}
-          value={typeof value === "string" ? value : ""}
-          onInput={(event) => onChange(event.detail.value)}
+          value={typeof value === 'string' ? value : ''}
+          onInput={event => onChange(event.detail.value)}
         />
       ) : null}
 
       {error ? <Text className="error-text">{error}</Text> : null}
     </View>
-  )
+  );
 }

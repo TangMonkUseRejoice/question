@@ -1,47 +1,47 @@
-export type SurveyStatus = "draft" | "published" | "paused" | "closed"
+export type SurveyStatus = 'draft' | 'published' | 'paused' | 'closed'
 
-export type QuestionType = "single" | "multiple" | "text" | "rating"
+export type QuestionType = 'single' | 'multiple' | 'text' | 'rating'
 
-export interface QuestionOption {
+export type QuestionOption = {
   id: string
   label: string
   value: string
 }
 
-export interface BaseQuestion {
+export type BaseQuestion = {
   id: string
   title: string
   description?: string
   required?: boolean
 }
 
-export interface ChoiceQuestion extends BaseQuestion {
-  type: "single" | "multiple"
+export type ChoiceQuestion = {
+  type: 'single' | 'multiple'
   options: QuestionOption[]
-}
+} & BaseQuestion
 
-export interface TextQuestion extends BaseQuestion {
-  type: "text"
+export type TextQuestion = {
+  type: 'text'
   placeholder?: string
   maxLength?: number
-}
+} & BaseQuestion
 
-export interface RatingQuestion extends BaseQuestion {
-  type: "rating"
+export type RatingQuestion = {
+  type: 'rating'
   min: number
   max: number
   minLabel?: string
   maxLabel?: string
-}
+} & BaseQuestion
 
 export type SurveyQuestion = ChoiceQuestion | TextQuestion | RatingQuestion
 
-export interface Survey {
+export type Survey = {
   id: string
   title: string
   description: string
   status: SurveyStatus
-  channel: Array<"pc" | "h5" | "miniapp">
+  channel: Array<'pc' | 'h5' | 'miniapp'>
   updatedAt: string
   responseCount: number
   questions: SurveyQuestion[]
@@ -51,13 +51,13 @@ export type AnswerValue = string | string[] | number
 
 export type SurveyAnswers = Record<string, AnswerValue | undefined>
 
-export interface SurveySubmission {
+export type SurveySubmission = {
   surveyId: string
   submittedAt: string
   answers: SurveyAnswers
 }
 
-export interface ValidationError {
+export type ValidationError = {
   questionId: string
   message: string
 }

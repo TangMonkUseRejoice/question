@@ -4,7 +4,7 @@ import {
   getResponseRecord,
   listResponseRecords,
   listSurveys,
-  type ResponseRecord,
+  type ResponseRecord
 } from '@questionnaire/mock-api';
 import {
   Badge,
@@ -33,7 +33,7 @@ import {
   Tabs,
   TabsContent,
   TabsList,
-  TabsTrigger,
+  TabsTrigger
 } from '@questionnaire/ui';
 import { Download, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -47,7 +47,7 @@ import {
   PieChart,
   Tooltip,
   XAxis,
-  YAxis,
+  YAxis
 } from 'recharts';
 import { exportCsv } from '../../lib/export-csv';
 
@@ -77,7 +77,7 @@ export function DashboardPage() {
       modelSeries,
       channel,
       page,
-      pageSize: PAGE_SIZE,
+      pageSize: PAGE_SIZE
     });
   }, [channel, keyword, modelSeries, page, selectedSurveyId]);
   const activeRecord = activeRecordId ? getResponseRecord(activeRecordId) : undefined;
@@ -98,8 +98,8 @@ export function DashboardPage() {
         record.models.join(' / '),
         record.cache,
         record.channel,
-        record.willingDemo,
-      ]),
+        record.willingDemo
+      ])
     ];
 
     exportCsv('调研提交明细.csv', rows);
@@ -119,7 +119,7 @@ export function DashboardPage() {
         <div className="flex flex-wrap gap-2">
           <Select
             value={selectedSurveyId}
-            onValueChange={(value) => {
+            onValueChange={value => {
               setSelectedSurveyId(value);
               setPage(1);
               setRefreshText('切换问卷后数据已从 mock API 重新读取');
@@ -293,7 +293,7 @@ function DashboardTabs({ dashboardOverview }: { dashboardOverview: ReturnType<ty
             <TableHeader>
               <TableRow>
                 {['模型系列', '需求客户数', '预估日 Token 总量', '预估 TPM 总量', '预估 RPM 总量', '需缓存占比'].map(
-                  title => <TableHead key={title}>{title}</TableHead>,
+                  title => <TableHead key={title}>{title}</TableHead>
                 )}
               </TableRow>
             </TableHeader>
@@ -346,7 +346,7 @@ function BarPanel({
   title,
   rows,
   color = chartColors[0],
-  className,
+  className
 }: {
   title: string;
   rows: ChartRow[];
@@ -364,38 +364,38 @@ function BarPanel({
       </div>
       <div ref={chartBox.ref} className="h-72 min-w-0">
         {chartBox.ready ? (
-            <BarChart
-              width={chartBox.width}
-              height={chartBox.height}
-              data={rows}
-              layout="vertical"
-              margin={{ top: 4, right: 32, left: 0, bottom: 4 }}
-              onMouseLeave={() => setActiveName(activeRow?.name ?? '')}
+          <BarChart
+            width={chartBox.width}
+            height={chartBox.height}
+            data={rows}
+            layout="vertical"
+            margin={{ top: 4, right: 32, left: 0, bottom: 4 }}
+            onMouseLeave={() => setActiveName(activeRow?.name ?? '')}
+          >
+            <CartesianGrid stroke="#e5e7eb" strokeDasharray="3 3" horizontal={false} />
+            <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+            <YAxis
+              type="category"
+              dataKey="name"
+              width={76}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: '#64748b', fontSize: 12 }}
+            />
+            <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(15, 23, 42, 0.04)' }} />
+            <Bar
+              dataKey="value"
+              radius={[0, 4, 4, 0]}
+              barSize={18}
+              label={{ position: 'right', fill: '#334155', fontSize: 12 }}
+              onMouseEnter={row => setActiveName(row.name ?? '')}
+              onClick={row => setActiveName(row.name ?? '')}
             >
-              <CartesianGrid stroke="#e5e7eb" strokeDasharray="3 3" horizontal={false} />
-              <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
-              <YAxis
-                type="category"
-                dataKey="name"
-                width={76}
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: '#64748b', fontSize: 12 }}
-              />
-              <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(15, 23, 42, 0.04)' }} />
-              <Bar
-                dataKey="value"
-                radius={[0, 4, 4, 0]}
-                barSize={18}
-                label={{ position: 'right', fill: '#334155', fontSize: 12 }}
-                onMouseEnter={row => setActiveName(row.name ?? '')}
-                onClick={row => setActiveName(row.name ?? '')}
-              >
-                {rows.map(row => (
-                  <Cell key={row.name} fill={color} fillOpacity={activeRow?.name === row.name ? 1 : 0.62} />
-                ))}
-              </Bar>
-            </BarChart>
+              {rows.map(row => (
+                <Cell key={row.name} fill={color} fillOpacity={activeRow?.name === row.name ? 1 : 0.62} />
+              ))}
+            </Bar>
+          </BarChart>
         ) : null}
       </div>
     </div>
@@ -406,7 +406,7 @@ function VerticalBarPanel({
   title,
   rows,
   color = chartColors[1],
-  valueSuffix = '',
+  valueSuffix = ''
 }: {
   title: string;
   rows: ChartRow[];
@@ -424,35 +424,40 @@ function VerticalBarPanel({
       </div>
       <div ref={chartBox.ref} className="h-72 min-w-0">
         {chartBox.ready ? (
-            <BarChart width={chartBox.width} height={chartBox.height} data={rows} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-              <CartesianGrid stroke="#e5e7eb" strokeDasharray="3 3" vertical={false} />
-              <XAxis
-                dataKey="name"
-                axisLine={false}
-                interval={0}
-                tickLine={false}
-                tick={{ fill: '#64748b', fontSize: 11 }}
-              />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
-              <Tooltip content={<ChartTooltip valueSuffix={valueSuffix} />} cursor={{ fill: 'rgba(15, 23, 42, 0.04)' }} />
-              <Bar
-                dataKey="value"
-                radius={[4, 4, 0, 0]}
-                barSize={28}
-                label={{
-                  position: 'top',
-                  fill: '#334155',
-                  fontSize: 12,
-                  formatter: value => `${value ?? ''}${valueSuffix}`,
-                }}
-                onMouseEnter={row => setActiveName(row.name ?? '')}
-                onClick={row => setActiveName(row.name ?? '')}
-              >
-                {rows.map(row => (
-                  <Cell key={row.name} fill={color} fillOpacity={activeRow?.name === row.name ? 1 : 0.62} />
-                ))}
-              </Bar>
-            </BarChart>
+          <BarChart
+            width={chartBox.width}
+            height={chartBox.height}
+            data={rows}
+            margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
+          >
+            <CartesianGrid stroke="#e5e7eb" strokeDasharray="3 3" vertical={false} />
+            <XAxis
+              dataKey="name"
+              axisLine={false}
+              interval={0}
+              tickLine={false}
+              tick={{ fill: '#64748b', fontSize: 11 }}
+            />
+            <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 12 }} />
+            <Tooltip content={<ChartTooltip valueSuffix={valueSuffix} />} cursor={{ fill: 'rgba(15, 23, 42, 0.04)' }} />
+            <Bar
+              dataKey="value"
+              radius={[4, 4, 0, 0]}
+              barSize={28}
+              label={{
+                position: 'top',
+                fill: '#334155',
+                fontSize: 12,
+                formatter: value => `${value ?? ''}${valueSuffix}`
+              }}
+              onMouseEnter={row => setActiveName(row.name ?? '')}
+              onClick={row => setActiveName(row.name ?? '')}
+            >
+              {rows.map(row => (
+                <Cell key={row.name} fill={color} fillOpacity={activeRow?.name === row.name ? 1 : 0.62} />
+              ))}
+            </Bar>
+          </BarChart>
         ) : null}
       </div>
     </div>
@@ -463,7 +468,7 @@ function DonutPanel({
   title,
   rows,
   valueSuffix = '',
-  centered = false,
+  centered = false
 }: {
   title: string;
   rows: ChartRow[];
@@ -482,36 +487,36 @@ function DonutPanel({
         {chartBox.ready ? (
           <>
             <PieChart width={chartBox.width} height={chartBox.height}>
-                <Pie
-                  data={rows}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius="54%"
-                  outerRadius="78%"
-                  paddingAngle={1}
-                  onMouseEnter={row => setActiveName(row.name ?? '')}
-                  onClick={row => setActiveName(row.name ?? '')}
-                >
-                  {rows.map((row, index) => (
-                    <Cell
-                      key={row.name}
-                      fill={chartColors[index % chartColors.length]}
-                      fillOpacity={activeRow?.name === row.name ? 1 : 0.68}
-                      stroke="#fff"
-                    />
-                  ))}
-                </Pie>
-                <Tooltip content={<ChartTooltip total={total} valueSuffix={valueSuffix} />} />
-                <Legend
-                  layout="vertical"
-                  align="right"
-                  verticalAlign="middle"
-                  iconType="circle"
-                  formatter={(value) => <span className="text-sm text-muted-foreground">{value}</span>}
-                  onMouseEnter={(legend) => setActiveName(String(legend.value))}
-                  onClick={(legend) => setActiveName(String(legend.value))}
-                />
-              </PieChart>
+              <Pie
+                data={rows}
+                dataKey="value"
+                nameKey="name"
+                innerRadius="54%"
+                outerRadius="78%"
+                paddingAngle={1}
+                onMouseEnter={row => setActiveName(row.name ?? '')}
+                onClick={row => setActiveName(row.name ?? '')}
+              >
+                {rows.map((row, index) => (
+                  <Cell
+                    key={row.name}
+                    fill={chartColors[index % chartColors.length]}
+                    fillOpacity={activeRow?.name === row.name ? 1 : 0.68}
+                    stroke="#fff"
+                  />
+                ))}
+              </Pie>
+              <Tooltip content={<ChartTooltip total={total} valueSuffix={valueSuffix} />} />
+              <Legend
+                layout="vertical"
+                align="right"
+                verticalAlign="middle"
+                iconType="circle"
+                formatter={value => <span className="text-sm text-muted-foreground">{value}</span>}
+                onMouseEnter={legend => setActiveName(String(legend.value))}
+                onClick={legend => setActiveName(String(legend.value))}
+              />
+            </PieChart>
             <div className="pointer-events-none absolute left-[34%] top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center">
               <span className="max-w-24 text-xs leading-tight text-muted-foreground">{activeRow?.name}</span>
               <span className="text-lg font-semibold">
@@ -538,7 +543,7 @@ function useChartReady() {
       const rect = element.getBoundingClientRect();
       const nextSize = {
         width: Math.floor(rect.width),
-        height: Math.floor(rect.height),
+        height: Math.floor(rect.height)
       };
 
       setSize(nextSize);
@@ -561,7 +566,7 @@ function ChartTooltip({
   payload,
   label,
   total,
-  valueSuffix = '',
+  valueSuffix = ''
 }: {
   active?: boolean;
   payload?: Array<{ name?: string; value?: number; color?: string; payload?: ChartRow }>;
@@ -588,7 +593,7 @@ function ChartTooltip({
 
 function ResponseTable({
   records,
-  onView,
+  onView
 }: {
   records: ResponseRecord[];
   onView: (id: string) => void;
@@ -598,7 +603,7 @@ function ResponseTable({
       <TableHeader>
         <TableRow>
           {['提交时间', '客户', '身份', '行业', '重点需求模型', '缓存', '来源渠道', '愿意演示', '操作'].map(
-            title => <TableHead key={title}>{title}</TableHead>,
+            title => <TableHead key={title}>{title}</TableHead>
           )}
         </TableRow>
       </TableHeader>
@@ -628,7 +633,7 @@ function ResponseTable({
 function ResponseDetailSheet({
   record,
   open,
-  onOpenChange,
+  onOpenChange
 }: {
   record?: ResponseRecord;
   open: boolean;

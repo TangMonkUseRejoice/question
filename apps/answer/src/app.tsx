@@ -5,29 +5,29 @@ import {
   type AnswerValue,
   type SurveyAnswers,
   type SurveyQuestion
-} from "@questionnaire/survey-core"
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Progress, Textarea, cn } from "@questionnaire/ui"
-import { CheckCircle2, ChevronRight } from "lucide-react"
-import { useMemo, useState } from "react"
+} from '@questionnaire/survey-core';
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Label, Progress, Textarea, cn } from '@questionnaire/ui';
+import { CheckCircle2, ChevronRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
-const survey = surveys.find((item) => item.status === "published") ?? surveys[0]
+const survey = surveys.find(item => item.status === 'published') ?? surveys[0];
 
 export function App() {
-  const [answers, setAnswers] = useState<SurveyAnswers>({})
-  const [submitted, setSubmitted] = useState(false)
-  const [showErrors, setShowErrors] = useState(false)
-  const errors = useMemo(() => validateSurveyAnswers(survey, answers), [answers])
-  const errorMap = new Map(errors.map((error) => [error.questionId, error.message]))
-  const progress = getCompletionPercent(survey, answers)
+  const [answers, setAnswers] = useState<SurveyAnswers>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+  const errors = useMemo(() => validateSurveyAnswers(survey, answers), [answers]);
+  const errorMap = new Map(errors.map(error => [error.questionId, error.message]));
+  const progress = getCompletionPercent(survey, answers);
 
   function updateAnswer(questionId: string, value: AnswerValue) {
-    setAnswers((current) => ({ ...current, [questionId]: value }))
+    setAnswers(current => ({ ...current, [questionId]: value }));
   }
 
   function submit() {
-    setShowErrors(true)
+    setShowErrors(true);
     if (errors.length === 0) {
-      setSubmitted(true)
+      setSubmitted(true);
     }
   }
 
@@ -47,7 +47,7 @@ export function App() {
           </CardContent>
         </Card>
       </main>
-    )
+    );
   }
 
   return (
@@ -83,7 +83,7 @@ export function App() {
               question={question}
               value={answers[question.id]}
               error={showErrors ? errorMap.get(question.id) : undefined}
-              onChange={(value) => updateAnswer(question.id, value)}
+              onChange={value => updateAnswer(question.id, value)}
             />
           ))}
 
@@ -97,7 +97,7 @@ export function App() {
         </div>
       </section>
     </main>
-  )
+  );
 }
 
 function QuestionCard({
@@ -114,7 +114,7 @@ function QuestionCard({
   onChange: (value: AnswerValue) => void
 }) {
   return (
-    <Card className={cn(error && "border-destructive")}>
+    <Card className={cn(error && 'border-destructive')}>
       <CardHeader>
         <div className="flex items-start gap-3">
           <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-medium">
@@ -130,9 +130,9 @@ function QuestionCard({
         </div>
       </CardHeader>
       <CardContent>
-        {question.type === "single" ? (
+        {question.type === 'single' ? (
           <div className="grid gap-2">
-            {question.options.map((option) => (
+            {question.options.map(option => (
               <Choice
                 key={option.id}
                 checked={value === option.value}
@@ -144,10 +144,10 @@ function QuestionCard({
           </div>
         ) : null}
 
-        {question.type === "multiple" ? (
+        {question.type === 'multiple' ? (
           <div className="grid gap-2">
-            {question.options.map((option) => {
-              const selected = Array.isArray(value) ? value : []
+            {question.options.map(option => {
+              const selected = Array.isArray(value) ? value : [];
               return (
                 <Choice
                   key={option.id}
@@ -157,26 +157,26 @@ function QuestionCard({
                   onChange={() =>
                     onChange(
                       selected.includes(option.value)
-                        ? selected.filter((item) => item !== option.value)
+                        ? selected.filter(item => item !== option.value)
                         : [...selected, option.value]
                     )
                   }
                 />
-              )
+              );
             })}
           </div>
         ) : null}
 
-        {question.type === "rating" ? (
+        {question.type === 'rating' ? (
           <div className="space-y-3">
             <div className="grid grid-cols-5 gap-2">
-              {Array.from({ length: question.max - question.min + 1 }, (_, offset) => question.min + offset).map((score) => (
+              {Array.from({ length: question.max - question.min + 1 }, (_, offset) => question.min + offset).map(score => (
                 <button
                   key={score}
                   type="button"
                   className={cn(
-                    "h-12 rounded-md border text-sm font-medium transition-colors",
-                    value === score ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-accent"
+                    'h-12 rounded-md border text-sm font-medium transition-colors',
+                    value === score ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-accent'
                   )}
                   onClick={() => onChange(score)}
                 >
@@ -191,19 +191,19 @@ function QuestionCard({
           </div>
         ) : null}
 
-        {question.type === "text" ? (
+        {question.type === 'text' ? (
           <Textarea
             maxLength={question.maxLength}
             placeholder={question.placeholder}
-            value={typeof value === "string" ? value : ""}
-            onChange={(event) => onChange(event.target.value)}
+            value={typeof value === 'string' ? value : ''}
+            onChange={event => onChange(event.target.value)}
           />
         ) : null}
 
         {error ? <p className="mt-3 text-sm text-destructive">{error}</p> : null}
       </CardContent>
     </Card>
-  )
+  );
 }
 
 function Choice({
@@ -214,7 +214,7 @@ function Choice({
 }: {
   checked: boolean
   label: string
-  type: "radio" | "checkbox"
+  type: 'radio' | 'checkbox'
   onChange: () => void
 }) {
   return (
@@ -222,5 +222,5 @@ function Choice({
       <input className="size-4 accent-current" type={type} checked={checked} onChange={onChange} />
       <span>{label}</span>
     </Label>
-  )
+  );
 }

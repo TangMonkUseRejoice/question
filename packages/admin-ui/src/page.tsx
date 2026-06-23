@@ -1,5 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@questionnaire/ui"
-import type { ComponentType, ReactNode } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@questionnaire/ui';
+import type { ComponentType, ReactNode } from 'react';
 
 export function PageHeader({
   title,
@@ -18,7 +18,7 @@ export function PageHeader({
       </div>
       {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
     </div>
-  )
+  );
 }
 
 export function AdminCard({
@@ -43,7 +43,7 @@ export function AdminCard({
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
-  )
+  );
 }
 
 export function MetricCard({
@@ -67,5 +67,5 @@ export function MetricCard({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
