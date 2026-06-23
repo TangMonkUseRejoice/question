@@ -47,8 +47,8 @@ export function AdminShell({
   onLogout
 }: AdminShellProps) {
   return (
-    <div className="min-h-screen bg-muted/30 text-foreground lg:grid lg:grid-cols-[216px_minmax(0,1fr)]">
-      <aside className="hidden min-h-screen border-r bg-sidebar text-sidebar-foreground lg:block">
+    <div className="h-screen overflow-hidden bg-muted/30 text-foreground lg:grid lg:grid-cols-[216px_minmax(0,1fr)]">
+      <aside className="hidden h-screen overflow-y-auto border-r bg-sidebar text-sidebar-foreground lg:block">
         <div className="flex h-16 items-center gap-2 border-b px-3">
           <div className="flex size-9 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
             <Command className="size-4" />
@@ -86,8 +86,8 @@ export function AdminShell({
         </nav>
       </aside>
 
-      <div className="min-w-0 overflow-x-hidden">
-        <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur">
+      <div className="flex h-screen min-w-0 flex-col overflow-hidden">
+        <header className="z-20 flex-none border-b bg-background/80 backdrop-blur">
           <div className="flex h-16 items-center gap-3 px-4">
             <Button variant="outline" className="size-9 px-0 lg:hidden" aria-label="打开菜单">
               <Menu className="size-4" />
@@ -117,7 +117,7 @@ export function AdminShell({
             </div>
           </div>
         </header>
-        <main className="min-h-[calc(100vh-4rem)] w-full px-4 py-6 sm:px-6">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">{children}</main>
       </div>
     </div>
   );

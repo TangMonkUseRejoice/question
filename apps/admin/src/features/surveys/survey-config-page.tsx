@@ -1,10 +1,12 @@
-import { listModelItems, listSurveys } from '@questionnaire/mock-api';
 import { Badge, Button, Card, CardContent, CardHeader, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@questionnaire/ui';
 import { useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useAdminQuery } from '../../hooks/use-admin-query';
+import { fetchModelItems, fetchSurveys } from '../../services/admin-api';
+import type { ModelItem, SurveyRecord } from '../../services/admin-api';
 
-const surveys = listSurveys();
-const modelItems = listModelItems();
+const EMPTY_SURVEYS: SurveyRecord[] = [];
+const EMPTY_MODEL_ITEMS: ModelItem[] = [];
 
 /**
  * 问卷配置页占位，下一轮继续完善。
@@ -12,12 +14,28 @@ const modelItems = listModelItems();
 export function SurveyConfigPage() {
   const navigate = useNavigate();
   const params = useParams();
+  const surveysQuery = useAdminQuery({
+    queryKey: ['surveys'],
+    queryFn: signal => fetchSurveys({ signal }),
+    initialData: EMPTY_SURVEYS
+  });
+  const modelItemsQuery = useAdminQuery({
+    queryKey: ['survey-model-items'],
+    queryFn: signal => fetchModelItems({ signal }),
+    initialData: EMPTY_MODEL_ITEMS
+  });
   const survey = useMemo(() => {
-    return surveys.find(item => item.id === params.surveyId) ?? surveys[0];
-  }, [params.surveyId]);
+    return surveysQuery.data.find(item => item.id === params.surveyId) ?? surveysQuery.data[0];
+  }, [params.surveyId, surveysQuery.data]);
+  const pageError = surveysQuery.error ?? modelItemsQuery.error;
 
   return (
     <div className="space-y-5">
+      {pageError ? (
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {pageError.message}
+        </div>
+      ) : null}
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <button className="mb-1 text-sm text-primary" onClick={() => navigate('/surveys')}>
@@ -25,7 +43,7 @@ export function SurveyConfigPage() {
           </button>
           <h1 className="text-2xl font-semibold tracking-normal">问卷配置</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            当前问卷：{survey.name}。本页下一轮继续对齐原型完善。
+            当前问卷：{survey?.name ?? '加载中'}。本页下一轮继续对齐原型完善。
           </p>
         </div>
         <div className="flex gap-2">
@@ -50,7 +68,13 @@ export function SurveyConfigPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {modelItems.map(item => (
+              {modelItemsQuery.loading ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                    正在加载模型配置...
+                  </TableCell>
+                </TableRow>
+              ) : modelItemsQuery.data.map(item => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.series}</TableCell>
                   <TableCell>{item.models.join(' / ')}</TableCell>

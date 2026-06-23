@@ -116,7 +116,7 @@ export default defineConfig([
     files: [
       'apps/admin/src/router/**/*.tsx',
       'apps/admin/src/layouts/**/*.tsx',
-      'apps/admin/src/features/dashboard/dashboard-page.tsx'
+      'apps/admin/src/features/dashboard/components/chart-panels.tsx'
     ],
     rules: {
       'react-refresh/only-export-components': 'off',

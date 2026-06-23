@@ -1,10 +1,12 @@
-import { listSurveys } from '@questionnaire/mock-api';
 import { Badge, Button, Card, CardContent, CardHeader, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@questionnaire/ui';
 import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAdminQuery } from '../../hooks/use-admin-query';
+import { fetchSurveys } from '../../services/admin-api';
+import type { SurveyRecord } from '../../services/admin-api';
 
-const surveys = listSurveys();
+const EMPTY_SURVEYS: SurveyRecord[] = [];
 
 const STATUS_LABEL = {
   running: '进行中',
@@ -18,9 +20,15 @@ const STATUS_LABEL = {
 export function SurveysPage() {
   const navigate = useNavigate();
   const [keyword, setKeyword] = useState('');
+  const surveysQuery = useAdminQuery({
+    queryKey: ['surveys'],
+    queryFn: signal => fetchSurveys({ signal }),
+    initialData: EMPTY_SURVEYS
+  });
   const records = useMemo(() => {
-    return surveys.filter(survey => survey.name.includes(keyword));
-  }, [keyword]);
+    return surveysQuery.data.filter(survey => survey.name.includes(keyword));
+  }, [keyword, surveysQuery.data]);
+  const firstSurveyId = surveysQuery.data[0]?.id ?? '';
 
   return (
     <div className="space-y-5">
@@ -31,11 +39,16 @@ export function SurveysPage() {
             管理所有调研问卷；点击「配置」进入该问卷的配置页。
           </p>
         </div>
-        <Button onClick={() => navigate(`/surveys/${surveys[0].id}/config`)}>
+        <Button disabled={!firstSurveyId} onClick={() => navigate(`/surveys/${firstSurveyId}/config`)}>
           <Plus className="mr-2 size-4" />
           新建问卷
         </Button>
       </div>
+      {surveysQuery.error ? (
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          {surveysQuery.error.message}
+        </div>
+      ) : null}
       <Card>
         <CardHeader className="items-end">
           <Input
@@ -55,7 +68,13 @@ export function SurveysPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {records.map(survey => (
+              {surveysQuery.loading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
+                    正在加载问卷列表...
+                  </TableCell>
+                </TableRow>
+              ) : records.map(survey => (
                 <TableRow key={survey.id}>
                   <TableCell className="font-medium text-primary">{survey.name}</TableCell>
                   <TableCell>{survey.period}</TableCell>

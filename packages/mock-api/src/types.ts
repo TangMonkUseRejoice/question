@@ -14,6 +14,7 @@ export type SurveyRecord = {
 
 export type ResponseRecord = {
   id: string;
+  surveyId: string;
   submittedAt: string;
   customer: string;
   contact: string;
@@ -29,6 +30,28 @@ export type ResponseRecord = {
   willingDemo: string;
   quotaRemark: string;
   scenario: string;
+  monthlyBudget: string;
+  modelAnswers: ResponseModelAnswer[];
+  usageComparison: UsageComparisonRow[];
+  preference: string;
+  advice: string;
+  potentialCustomerTip: string;
+};
+
+export type ResponseModelAnswer = {
+  model: string;
+  needStatus: string;
+  dailyToken: string;
+  tpm: string;
+  rpm: string;
+  cacheCapability: string;
+};
+
+export type UsageComparisonRow = {
+  dimension: string;
+  intent: string;
+  actual: string;
+  judgement: string;
 };
 
 export type ModelItem = {

@@ -10,6 +10,34 @@ import type {
   SurveyRecord
 } from './types';
 
+type ResponseRecordSeed = Omit<
+  ResponseRecord,
+  'advice' | 'modelAnswers' | 'monthlyBudget' | 'potentialCustomerTip' | 'preference' | 'usageComparison'
+>;
+
+const defaultUsageComparison = [
+  { dimension: '日 Token', intent: '6000–10000mil', actual: '7200mil', judgement: '吻合' },
+  { dimension: '峰值 TPM', intent: '2000–3000万', actual: '2380万', judgement: '吻合' },
+  { dimension: '当前主用模型', intent: '—', actual: 'Claude / DeepSeek', judgement: '高转化' }
+];
+
+const toResponseRecord = (record: ResponseRecordSeed): ResponseRecord => ({
+  ...record,
+  monthlyBudget: record.identity.includes('存量') ? '2–10万' : '1–5万',
+  modelAnswers: record.models.map(model => ({
+    model,
+    needStatus: '需要',
+    dailyToken: '6000–10000mil/天',
+    tpm: '2000–3000万',
+    rpm: '500–800',
+    cacheCapability: record.cache
+  })),
+  usageComparison: record.identity.includes('存量') ? defaultUsageComparison : [],
+  preference: '稳定性优先',
+  advice: '希望尽快上线，并提供并发弹性。',
+  potentialCustomerTip: '无站内账号，暂无真实用量可关联；以填报意向 + 联系方式为准，建议销售优先触达。'
+});
+
 export const surveys: SurveyRecord[] = [
   {
     id: 'model-intent',
@@ -38,9 +66,10 @@ export const surveys: SurveyRecord[] = [
   }
 ];
 
-export const responseRecords: ResponseRecord[] = [
+export const responseRecords: ResponseRecord[] = ([
   {
     id: 'r-1',
+    surveyId: 'model-intent',
     submittedAt: '2026-06-22 09:14',
     customer: '138****6021 / 某AI客服SaaS',
     contact: '138****6021',
@@ -59,6 +88,7 @@ export const responseRecords: ResponseRecord[] = [
   },
   {
     id: 'r-2',
+    surveyId: 'model-intent',
     submittedAt: '2026-06-22 08:51',
     customer: 'zhang@acme.com / Acme 科技',
     contact: 'zhang@acme.com',
@@ -77,6 +107,7 @@ export const responseRecords: ResponseRecord[] = [
   },
   {
     id: 'r-3',
+    surveyId: 'model-intent',
     submittedAt: '2026-06-21 22:03',
     customer: '186****3380 / 灵犀教育',
     contact: '186****3380',
@@ -95,6 +126,7 @@ export const responseRecords: ResponseRecord[] = [
   },
   {
     id: 'r-4',
+    surveyId: 'model-intent',
     submittedAt: '2026-06-21 19:40',
     customer: 'li@fintech.cn / 融智金融',
     contact: 'li@fintech.cn',
@@ -113,6 +145,7 @@ export const responseRecords: ResponseRecord[] = [
   },
   {
     id: 'r-5',
+    surveyId: 'model-intent',
     submittedAt: '2026-06-21 16:22',
     customer: '139****7711 / —',
     contact: '139****7711',
@@ -131,6 +164,7 @@ export const responseRecords: ResponseRecord[] = [
   },
   {
     id: 'r-6',
+    surveyId: 'model-intent',
     submittedAt: '2026-06-21 14:08',
     customer: 'wang@devtools.io / 码上工具',
     contact: 'wang@devtools.io',
@@ -149,6 +183,7 @@ export const responseRecords: ResponseRecord[] = [
   },
   {
     id: 'r-7',
+    surveyId: 'model-intent',
     submittedAt: '2026-06-21 11:55',
     customer: '135****9006 / 政通数据',
     contact: '135****9006',
@@ -167,6 +202,7 @@ export const responseRecords: ResponseRecord[] = [
   },
   {
     id: 'r-8',
+    surveyId: 'model-intent',
     submittedAt: '2026-06-21 10:31',
     customer: 'chen@startup.com / 初新网络',
     contact: 'chen@startup.com',
@@ -182,8 +218,46 @@ export const responseRecords: ResponseRecord[] = [
     willingDemo: '否',
     quotaRemark: '先小规模试用，暂不需要缓存。',
     scenario: '内容生成、营销素材、客服辅助。'
+  },
+  {
+    id: 'r-9',
+    surveyId: 'q1-satisfaction',
+    submittedAt: '2026-03-12 15:20',
+    customer: 'ops@retail.cn / 远川零售',
+    contact: 'ops@retail.cn',
+    company: '远川零售',
+    identity: '存量客户',
+    industry: '电商',
+    teamSize: '201-500人',
+    currentSuppliers: ['Qwen', 'DeepSeek'],
+    models: ['qwen3.7-plus', 'deepseek-v3.1'],
+    modelSeries: ['Qwen 系列', 'DeepSeek 系列'],
+    cache: '需要',
+    channel: '专属链接',
+    willingDemo: '是',
+    quotaRemark: '满意度高，但希望降低高峰期排队。',
+    scenario: '商品文案、客服工单、活动素材。'
+  },
+  {
+    id: 'r-10',
+    surveyId: 'q1-satisfaction',
+    submittedAt: '2026-03-10 10:08',
+    customer: 'ai@medic.example / 安和医疗',
+    contact: 'ai@medic.example',
+    company: '安和医疗',
+    identity: '潜在客户',
+    industry: '医疗',
+    teamSize: '51-200人',
+    currentSuppliers: ['Claude'],
+    models: ['claude-sonnet-4-6', 'glm-5'],
+    modelSeries: ['BCE 系列', 'GLM 系列'],
+    cache: '不确定',
+    channel: '公开二维码',
+    willingDemo: '否',
+    quotaRemark: '关注合规和数据隔离，暂不确定缓存策略。',
+    scenario: '报告摘要、随访问答、知识库检索。'
   }
-];
+] satisfies ResponseRecordSeed[]).map(toResponseRecord);
 
 export const modelItems: ModelItem[] = [
   {
