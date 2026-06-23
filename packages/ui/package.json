@@ -10,7 +10,10 @@
     "./styles.css": "./src/styles.css"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "^4.3.1",
+    "@radix-ui/react-dialog": "^1.1.17",
+    "@radix-ui/react-dropdown-menu": "^2.1.18",
+    "@radix-ui/react-select": "^2.3.1",
+    "@radix-ui/react-tabs": "^1.1.15",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
     "tailwind-merge": "^2.4.0"

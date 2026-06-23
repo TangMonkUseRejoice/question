@@ -6,6 +6,7 @@ React ecosystem monorepo for a questionnaire system.
 
 - `apps/admin`: questionnaire back office for dashboard, survey management, and response analytics.
 - `apps/answer`: responsive respondent app for PC and H5/PWA.
+- `apps/miniapp`: Taro React shell for WeChat Mini Program.
 
 ## Packages
 
@@ -15,7 +16,7 @@ React ecosystem monorepo for a questionnaire system.
 
 ## Mini Program Strategy
 
-The first implementation uses one responsive answer app for PC and H5. The survey schema and render model live in `packages/survey-core`, so a later Taro or uni-app mini program can reuse the domain layer without coupling to browser-only APIs.
+The PC/H5 answer app uses one responsive React implementation. The mini program uses a separate Taro React shell and reuses `packages/survey-core` for schema, validation, progress, and sample data. This keeps browser-only DOM components out of the mini program while avoiding duplicate survey business logic.
 
 ## Commands
 
@@ -23,6 +24,15 @@ The first implementation uses one responsive answer app for PC and H5. The surve
 pnpm install
 pnpm dev:admin
 pnpm dev:answer
+pnpm dev:miniapp
 pnpm build
 pnpm typecheck
 ```
+
+## Preview Mini Program
+
+```bash
+pnpm dev:miniapp
+```
+
+Then open `apps/miniapp` in WeChat DevTools. The generated mini program output is `apps/miniapp/dist`, and `project.config.json` already points `miniprogramRoot` to that folder.

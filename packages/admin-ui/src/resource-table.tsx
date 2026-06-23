@@ -21,7 +21,7 @@ export function ResourceTable<T>({ records, columns, getRowKey, emptyText = "暂
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border">
       <table className="w-full min-w-[760px] border-collapse text-sm">
         <thead className="bg-muted/70 text-left text-muted-foreground">
           <tr>
