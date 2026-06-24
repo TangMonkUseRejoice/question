@@ -24,7 +24,6 @@ export function CrudTable<T>({ schema, records, onEdit, refetch, onDelete }: Cru
     .map(field => ({
       key: field.name,
       title: field.label,
-      className: 'px-4 py-3',
       render: row => renderCell(field, row)
     }));
 
@@ -43,21 +42,21 @@ export function CrudTable<T>({ schema, records, onEdit, refetch, onDelete }: Cru
   columns.push({
     key: '__actions',
     title: '操作',
-    className: 'px-4 py-3 whitespace-nowrap',
+    className: 'px-4 py-2 whitespace-nowrap font-medium',
     render: row => (
       <RowActions>
-        {(schema.enableEdit ?? true) ? <Button variant="ghost" className="h-8 px-2 text-primary" onClick={() => onEdit(row)}>编辑</Button> : null}
+        {(schema.enableEdit ?? true) ? <Button variant="ghost" className="h-7 px-2 text-primary" onClick={() => onEdit(row)}>编辑</Button> : null}
         {(schema.rowActions ?? []).filter(action => !action.visible || action.visible(row)).map(action => (
           <Button
             key={action.label}
             variant="ghost"
-            className={`h-8 px-2 ${getToneClass(action.tone)}`}
+            className={`h-7 px-2 ${getToneClass(action.tone)}`}
             onClick={() => runAction(action, row)}
           >
             {action.label}
           </Button>
         ))}
-        {(schema.enableDelete ?? true) ? <Button variant="ghost" className="h-8 px-2 text-destructive" onClick={() => onDelete(row)}>删除</Button> : null}
+        {(schema.enableDelete ?? true) ? <Button variant="ghost" className="h-7 px-2 text-destructive" onClick={() => onDelete(row)}>删除</Button> : null}
       </RowActions>
     )
   });

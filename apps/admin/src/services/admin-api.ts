@@ -91,11 +91,9 @@ export function fetchResponseRecordDetail(
 /**
  * 获取问卷列表。
  */
-export function fetchSurveys(config: RequestConfig = {}): Promise<SurveyRecord[]> {
-  return request({
-    url: ADMIN_ENDPOINTS.surveys,
-    signal: config.signal
-  });
+export async function fetchSurveys(config: RequestConfig = {}): Promise<SurveyRecord[]> {
+  const page = await fetchSurveyPage({ pageSize: 100 }, config);
+  return page.records;
 }
 
 /**

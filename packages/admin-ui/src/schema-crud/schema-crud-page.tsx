@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@questionnaire/ui';
 import { PageHeader } from '../page';
 import { CrudFormDialog } from './crud-form-dialog';
+import { CrudPagination } from './crud-pagination';
 import { CrudSearchBar } from './crud-search-bar';
 import { CrudTable } from './crud-table';
 import type { CrudSchema, PageResult } from './schema-types';
@@ -82,13 +83,7 @@ export function SchemaCrudPage<T>({ schema, title, description, headerActions }:
         ) : (
           <CrudTable schema={schema} records={data.records} onEdit={openEdit} refetch={refetch} onDelete={handleDelete} />
         )}
-        {pageCount > 1 ? (
-          <div className="mt-3 flex items-center justify-end gap-2 text-sm">
-            <Button variant="outline" className="h-8 px-2" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>上一页</Button>
-            <span className="text-muted-foreground">{page} / {pageCount}</span>
-            <Button variant="outline" className="h-8 px-2" disabled={page >= pageCount} onClick={() => setPage(value => value + 1)}>下一页</Button>
-          </div>
-        ) : null}
+        <CrudPagination page={page} pageCount={pageCount} total={data.total} onChange={setPage} />
       </div>
       <CrudFormDialog
         open={dialogOpen}

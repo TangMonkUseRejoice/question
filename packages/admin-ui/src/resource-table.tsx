@@ -26,7 +26,7 @@ export function ResourceTable<T>({ records, columns, getRowKey, emptyText = '暂
         <thead className="bg-muted/70 text-left text-muted-foreground">
           <tr>
             {columns.map(column => (
-              <th key={column.key} className={column.className ?? 'px-4 py-3 font-medium'}>
+              <th key={column.key} className={column.className ?? 'px-4 py-2 font-medium'}>
                 {column.title}
               </th>
             ))}
@@ -36,7 +36,7 @@ export function ResourceTable<T>({ records, columns, getRowKey, emptyText = '暂
           {records.map(record => (
             <tr key={getRowKey(record)} className="border-t bg-background">
               {columns.map(column => (
-                <td key={column.key} className={column.className ?? 'px-4 py-3 align-middle'}>
+                <td key={column.key} className={column.className ?? 'px-4 py-2 align-middle'}>
                   {column.render(record)}
                 </td>
               ))}

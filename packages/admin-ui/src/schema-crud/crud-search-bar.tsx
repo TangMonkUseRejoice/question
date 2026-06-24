@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Input } from '@questionnaire/ui';
+import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@questionnaire/ui';
 import type { CrudField, SelectOption } from './schema-types';
 
 type CrudSearchBarProps<T> = {
@@ -30,10 +30,13 @@ function SearchControl<T>({ field, value, onChange }: { field: CrudField<T>; val
       opts = options;
     }
     return (
-      <select className="h-9 rounded-md border border-input bg-background px-3 text-sm" style={{ width: 150 }} value={value} onChange={event => onChange(event.target.value)}>
-        <option value="all">全部{field.label}</option>
-        {opts.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
+      <Select value={value || 'all'} onValueChange={next => onChange(next)}>
+        <SelectTrigger className="h-9 w-[160px]"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">全部{field.label}</SelectItem>
+          {opts.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+        </SelectContent>
+      </Select>
     );
   }
   return <Input className="w-56" placeholder={`搜索${field.label}`} value={value} onChange={event => onChange(event.target.value)} />;

@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Input, Label, Sheet, SheetContent, SheetHeader, SheetTitle, Textarea } from '@questionnaire/ui';
+import {
+  Button, DatePicker, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Sheet, SheetContent, SheetHeader, SheetTitle, Textarea
+} from '@questionnaire/ui';
 import type { CrudField, SelectOption } from './schema-types';
 
 type CrudFormDialogProps<T> = {
@@ -41,22 +44,27 @@ function FieldControl<T>({ field, value, onChange }: {
   }
   if (type === 'switch') {
     return (
-      <select className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={value ? 'true' : 'false'} onChange={event => onChange(event.target.value === 'true')}>
-        <option value="true">启用</option>
-        <option value="false">停用</option>
-      </select>
+      <Select value={value ? 'true' : 'false'} onValueChange={next => onChange(next === 'true')}>
+        <SelectTrigger><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="true">启用</SelectItem>
+          <SelectItem value="false">停用</SelectItem>
+        </SelectContent>
+      </Select>
     );
   }
   if (type === 'select') {
     return (
-      <select className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={String(value ?? '')} onChange={event => onChange(event.target.value)}>
-        <option value="">请选择</option>
-        {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
+      <Select value={value ? String(value) : undefined} onValueChange={next => onChange(next)}>
+        <SelectTrigger><SelectValue placeholder={field.placeholder ?? '请选择'} /></SelectTrigger>
+        <SelectContent>
+          {options.map(option => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+        </SelectContent>
+      </Select>
     );
   }
   if (type === 'date') {
-    return <Input type="date" value={String(value ?? '')} onChange={event => onChange(event.target.value)} />;
+    return <DatePicker value={String(value ?? '')} placeholder={field.placeholder} onChange={next => onChange(next)} />;
   }
   return <Input value={String(value ?? '')} placeholder={field.placeholder} onChange={event => onChange(event.target.value)} />;
 }
@@ -100,11 +108,11 @@ export function CrudFormDialog<T>({ open, mode, title, fields, initial, onClose,
             <div key={field.name} className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>{field.label} · 开始</Label>
-                <Input type="date" value={String(values[field.rangeKeys[0]] ?? '')} onChange={event => setField(field.rangeKeys![0], event.target.value)} />
+                <DatePicker value={String(values[field.rangeKeys[0]] ?? '')} onChange={next => setField(field.rangeKeys![0], next)} />
               </div>
               <div className="space-y-1.5">
                 <Label>{field.label} · 截止</Label>
-                <Input type="date" value={String(values[field.rangeKeys[1]] ?? '')} onChange={event => setField(field.rangeKeys![1], event.target.value)} />
+                <DatePicker value={String(values[field.rangeKeys[1]] ?? '')} onChange={next => setField(field.rangeKeys![1], next)} />
               </div>
             </div>
           ) : (
