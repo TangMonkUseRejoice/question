@@ -1,0 +1,121 @@
+import { useEffect, useMemo, useState } from "react"
+import { Button, Input, Label, Sheet, SheetContent, SheetHeader, SheetTitle, Textarea } from "@questionnaire/ui"
+import type { CrudField, SelectOption } from "./schema-types"
+
+type CrudFormDialogProps<T> = {
+  open: boolean
+  mode: "create" | "edit"
+  title: string
+  fields: CrudField<T>[]
+  initial: Record<string, unknown>
+  onClose: () => void
+  onSubmit: (values: Record<string, unknown>) => Promise<void>
+}
+
+const useAsyncOptions = (field: CrudField<unknown>): SelectOption[] => {
+  const [options, setOptions] = useState<SelectOption[]>(Array.isArray(field.options) ? field.options : [])
+  useEffect(() => {
+    if (typeof field.options !== "function") return
+    const controller = new AbortController()
+    field.options(controller.signal).then(next => {
+      if (!controller.signal.aborted) setOptions(next)
+    }).catch(() => undefined)
+    return () => controller.abort()
+  }, [field])
+  return options
+}
+
+function FieldControl<T>({ field, value, onChange }: {
+  field: CrudField<T>
+  value: unknown
+  onChange: (next: unknown) => void
+}) {
+  const options = useAsyncOptions(field as CrudField<unknown>)
+  const type = field.type ?? "text"
+
+  if (type === "textarea") {
+    return <Textarea value={String(value ?? "")} placeholder={field.placeholder} onChange={event => onChange(event.target.value)} />
+  }
+  if (type === "number") {
+    return <Input type="number" value={value === undefined || value === null ? "" : String(value)} onChange={event => onChange(event.target.value === "" ? undefined : Number(event.target.value))} />
+  }
+  if (type === "switch") {
+    return (
+      <select className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={value ? "true" : "false"} onChange={event => onChange(event.target.value === "true")}>
+        <option value="true">启用</option>
+        <option value="false">停用</option>
+      </select>
+    )
+  }
+  if (type === "select") {
+    return (
+      <select className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm" value={String(value ?? "")} onChange={event => onChange(event.target.value)}>
+        <option value="">请选择</option>
+        {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    )
+  }
+  if (type === "date") {
+    return <Input type="date" value={String(value ?? "")} onChange={event => onChange(event.target.value)} />
+  }
+  return <Input value={String(value ?? "")} placeholder={field.placeholder} onChange={event => onChange(event.target.value)} />
+}
+
+export function CrudFormDialog<T>({ open, mode, title, fields, initial, onClose, onSubmit }: CrudFormDialogProps<T>) {
+  const formFields = useMemo(() => fields.filter(field => !field.hideInForm), [fields])
+  const [values, setValues] = useState<Record<string, unknown>>(initial)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => { if (open) { setValues(initial); setErrors({}) } }, [open, initial])
+
+  const setField = (name: string, next: unknown) => setValues(prev => ({ ...prev, [name]: next }))
+
+  const handleSubmit = async () => {
+    const nextErrors: Record<string, string> = {}
+    formFields.forEach(field => {
+      if (field.type === "dateRange") return
+      const value = values[field.name]
+      if (field.required && (value === undefined || value === null || value === "")) {
+        nextErrors[field.name] = `请填写${field.label}`
+      }
+    })
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+    setSubmitting(true)
+    try { await onSubmit(values); onClose() }
+    finally { setSubmitting(false) }
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={next => { if (!next) onClose() }}>
+      <SheetContent className="max-w-md">
+        <SheetHeader><SheetTitle>{title}</SheetTitle></SheetHeader>
+        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          {formFields.map(field => field.type === "dateRange" && field.rangeKeys ? (
+            <div key={field.name} className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>{field.label} · 开始</Label>
+                <Input type="date" value={String(values[field.rangeKeys[0]] ?? "")} onChange={event => setField(field.rangeKeys![0], event.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>{field.label} · 截止</Label>
+                <Input type="date" value={String(values[field.rangeKeys[1]] ?? "")} onChange={event => setField(field.rangeKeys![1], event.target.value)} />
+              </div>
+            </div>
+          ) : (
+            <div key={field.name} className="space-y-1.5">
+              <Label>{field.label}{field.required ? <span className="ml-0.5 text-destructive">*</span> : null}</Label>
+              <FieldControl field={field} value={values[field.name]} onChange={next => setField(field.name, next)} />
+              {errors[field.name] ? <p className="text-xs text-destructive">{errors[field.name]}</p> : null}
+            </div>
+          ))}
+        </div>
+        <div className="flex justify-end gap-2 border-t p-4">
+          <Button variant="outline" onClick={onClose}>取消</Button>
+          <Button disabled={submitting} onClick={handleSubmit}>{mode === "create" ? "创建" : "保存"}</Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
