@@ -22,21 +22,25 @@ export function SchemaCrudPage<T>({ schema, title, description, headerActions }:
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PageResult<T>>(emptyPage<T>());
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<T | null>(null);
   const reqId = useRef(0);
+  const loadedRef = useRef(false);
 
   const load = useCallback(() => {
     const id = reqId.current + 1;
     reqId.current = id;
     const controller = new AbortController();
-    setLoading(true);
+    // 首次加载才清空显示；后续翻页/搜索保留旧数据，只标记刷新中，避免整表闪烁
+    if (loadedRef.current) setRefreshing(true);
+    else setLoading(true);
     setError(null);
     schema.api.list({ ...search, page, pageSize: schema.pageSize ?? 10 }, controller.signal)
-      .then(next => { if (reqId.current === id) setData(next); })
+      .then(next => { if (reqId.current === id) { setData(next); loadedRef.current = true; } })
       .catch(reason => { if (reqId.current === id && reason?.name !== 'AbortError') setError(reason instanceof Error ? reason.message : '加载失败'); })
-      .finally(() => { if (reqId.current === id) setLoading(false); });
+      .finally(() => { if (reqId.current === id) { setLoading(false); setRefreshing(false); } });
     return () => controller.abort();
   }, [schema.api, search, page, schema.pageSize]);
 
@@ -81,7 +85,14 @@ export function SchemaCrudPage<T>({ schema, title, description, headerActions }:
         {loading ? (
           <div className="py-10 text-center text-sm text-muted-foreground">正在加载...</div>
         ) : (
-          <CrudTable schema={schema} records={data.records} onEdit={openEdit} refetch={refetch} onDelete={handleDelete} />
+          <div className="relative">
+            {refreshing ? (
+              <div className="absolute right-2 top-2 z-10 rounded-md bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm">刷新中…</div>
+            ) : null}
+            <div className={refreshing ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+              <CrudTable schema={schema} records={data.records} onEdit={openEdit} refetch={refetch} onDelete={handleDelete} />
+            </div>
+          </div>
         )}
         <CrudPagination page={page} pageCount={pageCount} total={data.total} onChange={setPage} />
       </div>
