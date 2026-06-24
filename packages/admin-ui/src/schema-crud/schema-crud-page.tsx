@@ -90,7 +90,7 @@ export function SchemaCrudPage<T>({ schema, title, description, headerActions }:
         ) : (
           <div className="relative">
             {refreshing ? (
-              <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50">
+              <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/60 backdrop-blur-[2px]">
                 <Loader2 className="size-6 animate-spin text-primary" />
               </div>
             ) : null}
