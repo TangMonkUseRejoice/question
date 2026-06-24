@@ -4,3 +4,4 @@ export type * from './types';
 export * from './vendor-service'
 export * from './model-data'
 export type * from './model-types'
+export * from "./model-service"
