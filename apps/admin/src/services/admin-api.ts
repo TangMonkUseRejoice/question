@@ -33,8 +33,7 @@ export const ADMIN_ENDPOINTS = {
   surveys: '/surveys',
   modelItems: '/surveys/model-items',
   modelVendors: '/model-vendors',
-  models: '/models',
-  surveyCreate: '/surveys'
+  models: '/models'
 } as const;
 
 /**
