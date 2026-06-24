@@ -1,6 +1,8 @@
 import type {
   DashboardOverview,
+  LibraryModelRow,
   ModelItem,
+  ModelVendor,
   PageResult,
   ResponseQuery,
   ResponseRecord,
@@ -29,7 +31,10 @@ export const ADMIN_ENDPOINTS = {
   responseRecords: '/dashboard/responses',
   responseRecordDetail: '/dashboard/responses/detail',
   surveys: '/surveys',
-  modelItems: '/surveys/model-items'
+  modelItems: '/surveys/model-items',
+  modelVendors: '/model-vendors',
+  models: '/models',
+  surveyCreate: '/surveys'
 } as const;
 
 /**
@@ -104,11 +109,58 @@ export function fetchModelItems(config: RequestConfig = {}): Promise<ModelItem[]
   });
 }
 
+export function fetchVendors(query: Record<string, unknown>, config: RequestConfig = {}): Promise<PageResult<ModelVendor>> {
+  return request({ url: ADMIN_ENDPOINTS.modelVendors, params: query, signal: config.signal });
+}
+export function createVendorApi(input: Partial<ModelVendor>): Promise<ModelVendor> {
+  return request({ url: ADMIN_ENDPOINTS.modelVendors, method: 'POST', body: input });
+}
+export function updateVendorApi(id: string, input: Partial<ModelVendor>): Promise<ModelVendor> {
+  return request({ url: `${ADMIN_ENDPOINTS.modelVendors}/${id}`, method: 'PUT', body: input });
+}
+export function removeVendorApi(id: string): Promise<void> {
+  return request({ url: `${ADMIN_ENDPOINTS.modelVendors}/${id}`, method: 'DELETE' });
+}
+
+export function fetchLibraryModels(query: Record<string, unknown>, config: RequestConfig = {}): Promise<PageResult<LibraryModelRow>> {
+  return request({ url: ADMIN_ENDPOINTS.models, params: query, signal: config.signal });
+}
+export function createModelApi(input: Partial<LibraryModelRow>): Promise<LibraryModelRow> {
+  return request({ url: ADMIN_ENDPOINTS.models, method: 'POST', body: input });
+}
+export function updateModelApi(id: string, input: Partial<LibraryModelRow>): Promise<LibraryModelRow> {
+  return request({ url: `${ADMIN_ENDPOINTS.models}/${id}`, method: 'PUT', body: input });
+}
+export function removeModelApi(id: string): Promise<void> {
+  return request({ url: `${ADMIN_ENDPOINTS.models}/${id}`, method: 'DELETE' });
+}
+
+export function fetchSurveyPage(query: Record<string, unknown>, config: RequestConfig = {}): Promise<PageResult<SurveyRecord>> {
+  return request({ url: ADMIN_ENDPOINTS.surveys, params: query, signal: config.signal });
+}
+export function createSurveyApi(input: { name: string; start?: string; end?: string }): Promise<SurveyRecord> {
+  return request({ url: ADMIN_ENDPOINTS.surveys, method: 'POST', body: input });
+}
+export function updateSurveyApi(id: string, input: Partial<SurveyRecord>): Promise<SurveyRecord> {
+  return request({ url: `${ADMIN_ENDPOINTS.surveys}/${id}`, method: 'PUT', body: input });
+}
+export function removeSurveyApi(id: string): Promise<void> {
+  return request({ url: `${ADMIN_ENDPOINTS.surveys}/${id}`, method: 'DELETE' });
+}
+export function publishSurveyApi(id: string): Promise<SurveyRecord> {
+  return request({ url: `${ADMIN_ENDPOINTS.surveys}/${id}/publish`, method: 'POST' });
+}
+export function duplicateSurveyApi(id: string): Promise<SurveyRecord> {
+  return request({ url: `${ADMIN_ENDPOINTS.surveys}/${id}/duplicate`, method: 'POST' });
+}
+
 export type {
   DashboardBootstrap,
   DashboardFilters,
   DashboardOverview,
+  LibraryModelRow,
   ModelItem,
+  ModelVendor,
   PageResult,
   ResponseQuery,
   ResponseRecord,

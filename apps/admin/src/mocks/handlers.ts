@@ -1,10 +1,24 @@
 import {
+  createLibraryModel,
+  createSurvey,
+  createVendor,
+  duplicateSurvey,
   getDashboardFilters,
   getDashboardOverview,
   getResponseRecord,
+  listLibraryModels,
   listModelItems,
   listResponseRecords,
-  listSurveys
+  listSurveys,
+  listVendors,
+  publishSurvey,
+  querySurveys,
+  removeLibraryModel,
+  removeSurvey,
+  removeVendor,
+  updateLibraryModel,
+  updateSurvey,
+  updateVendor
 } from '@questionnaire/mock-api';
 import { delay, http, HttpResponse } from 'msw';
 import type { ResponseQuery } from '@questionnaire/mock-api';
@@ -48,16 +62,108 @@ export const handlers = [
     return ok(getResponseRecord(url.searchParams.get('id') ?? ''));
   }),
 
-  http.get(apiPath(ADMIN_ENDPOINTS.surveys), async () => {
+  http.get(apiPath(ADMIN_ENDPOINTS.surveys), async ({ request }) => {
     await delay(MOCK_LATENCY_MS);
+    const url = new URL(request.url);
 
-    return ok(listSurveys());
+    return ok(querySurveys({
+      keyword: url.searchParams.get('keyword') ?? undefined,
+      status: url.searchParams.get('status') ?? undefined,
+      page: toNumber(url.searchParams.get('page')),
+      pageSize: toNumber(url.searchParams.get('pageSize'))
+    }));
   }),
 
   http.get(apiPath(ADMIN_ENDPOINTS.modelItems), async () => {
     await delay(MOCK_LATENCY_MS);
 
     return ok(listModelItems());
+  }),
+
+  // 模型厂商
+  http.get(apiPath(ADMIN_ENDPOINTS.modelVendors), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    const url = new URL(request.url);
+
+    return ok(listVendors({
+      keyword: url.searchParams.get('keyword') ?? undefined,
+      enabled: url.searchParams.get('enabled') ?? undefined,
+      page: toNumber(url.searchParams.get('page')),
+      pageSize: toNumber(url.searchParams.get('pageSize'))
+    }));
+  }),
+  http.post(apiPath(ADMIN_ENDPOINTS.modelVendors), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(createVendor(await readBody(request)));
+  }),
+  http.put(apiPath(`${ADMIN_ENDPOINTS.modelVendors}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(updateVendor(idFromUrl(request, 'model-vendors'), await readBody(request)));
+  }),
+  http.delete(apiPath(`${ADMIN_ENDPOINTS.modelVendors}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    try { removeVendor(idFromUrl(request, 'model-vendors')); return ok(null); }
+    catch (error) { return err(error instanceof Error ? error.message : '删除失败'); }
+  }),
+
+  // 模型
+  http.get(apiPath(ADMIN_ENDPOINTS.models), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    const url = new URL(request.url);
+
+    return ok(listLibraryModels({
+      keyword: url.searchParams.get('keyword') ?? undefined,
+      vendorId: url.searchParams.get('vendorId') ?? undefined,
+      enabled: url.searchParams.get('enabled') ?? undefined,
+      page: toNumber(url.searchParams.get('page')),
+      pageSize: toNumber(url.searchParams.get('pageSize'))
+    }));
+  }),
+  http.post(apiPath(ADMIN_ENDPOINTS.models), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(createLibraryModel(await readBody(request)));
+  }),
+  http.put(apiPath(`${ADMIN_ENDPOINTS.models}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(updateLibraryModel(idFromUrl(request, 'models'), await readBody(request)));
+  }),
+  http.delete(apiPath(`${ADMIN_ENDPOINTS.models}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    removeLibraryModel(idFromUrl(request, 'models'));
+
+    return ok(null);
+  }),
+
+  // 问卷写操作
+  http.post(apiPath(ADMIN_ENDPOINTS.surveys), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(createSurvey(await readBody(request)));
+  }),
+  http.put(apiPath(`${ADMIN_ENDPOINTS.surveys}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(updateSurvey(idFromUrl(request, 'surveys'), await readBody(request)));
+  }),
+  http.delete(apiPath(`${ADMIN_ENDPOINTS.surveys}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    removeSurvey(idFromUrl(request, 'surveys'));
+
+    return ok(null);
+  }),
+  http.post(apiPath(`${ADMIN_ENDPOINTS.surveys}/:id/publish`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    try { return ok(publishSurvey(idFromUrl(request, 'surveys'))); }
+    catch (error) { return err(error instanceof Error ? error.message : '发布失败'); }
+  }),
+  http.post(apiPath(`${ADMIN_ENDPOINTS.surveys}/:id/duplicate`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(duplicateSurvey(idFromUrl(request, 'surveys')));
   })
 ];
 
@@ -71,6 +177,21 @@ function ok<T>(data: T) {
     message: 'ok',
     data
   });
+}
+
+function err(message: string) {
+  return HttpResponse.json({ code: 1, message, data: null });
+}
+
+async function readBody<T>(request: Request): Promise<T> {
+  return (await request.json()) as T;
+}
+
+function idFromUrl(request: Request, resource: string): string {
+  const { pathname } = new URL(request.url);
+  const after = pathname.split(`${resource}/`)[1] ?? '';
+
+  return after.split('/')[0];
 }
 
 function toResponseQuery(searchParams: URLSearchParams): ResponseQuery {
