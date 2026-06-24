@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
 import { Button } from '@questionnaire/ui';
 import { PageHeader } from '../page';
 import { CrudFormDialog } from './crud-form-dialog';
@@ -83,15 +84,17 @@ export function SchemaCrudPage<T>({ schema, title, description, headerActions }:
           {(schema.search ?? true) ? <CrudSearchBar fields={schema.fields} onSearch={next => { setPage(1); setSearch(next); }} /> : null}
         </div>
         {loading ? (
-          <div className="py-10 text-center text-sm text-muted-foreground">正在加载...</div>
+          <div className="flex items-center justify-center py-16 text-muted-foreground">
+            <Loader2 className="size-6 animate-spin text-primary" />
+          </div>
         ) : (
           <div className="relative">
             {refreshing ? (
-              <div className="absolute right-2 top-2 z-10 rounded-md bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm">刷新中…</div>
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/50">
+                <Loader2 className="size-6 animate-spin text-primary" />
+              </div>
             ) : null}
-            <div className={refreshing ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
-              <CrudTable schema={schema} records={data.records} onEdit={openEdit} refetch={refetch} onDelete={handleDelete} />
-            </div>
+            <CrudTable schema={schema} records={data.records} onEdit={openEdit} refetch={refetch} onDelete={handleDelete} />
           </div>
         )}
         <CrudPagination page={page} pageCount={pageCount} total={data.total} onChange={setPage} />
