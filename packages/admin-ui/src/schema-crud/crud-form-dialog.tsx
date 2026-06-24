@@ -66,9 +66,10 @@ export function CrudFormDialog<T>({ open, mode, title, fields, initial, onClose,
   const [values, setValues] = useState<Record<string, unknown>>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { if (open) { setValues(initial); setErrors({}); } }, [open, initial]);
+  useEffect(() => { if (open) { setValues(initial); setErrors({}); setSubmitError(null); } }, [open, initial]);
 
   const setField = (name: string, next: unknown) => setValues(prev => ({ ...prev, [name]: next }));
 
@@ -83,8 +84,10 @@ export function CrudFormDialog<T>({ open, mode, title, fields, initial, onClose,
     });
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+    setSubmitError(null);
     setSubmitting(true);
     try { await onSubmit(values); onClose(); }
+    catch (error) { setSubmitError(error instanceof Error ? error.message : '提交失败'); }
     finally { setSubmitting(false); }
   };
 
@@ -112,6 +115,7 @@ export function CrudFormDialog<T>({ open, mode, title, fields, initial, onClose,
             </div>
           ))}
         </div>
+        {submitError ? <p className="px-5 pb-2 text-sm text-destructive">{submitError}</p> : null}
         <div className="flex justify-end gap-2 border-t p-4">
           <Button variant="outline" onClick={onClose}>取消</Button>
           <Button disabled={submitting} onClick={handleSubmit}>{mode === 'create' ? '创建' : '保存'}</Button>

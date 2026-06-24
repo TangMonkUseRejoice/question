@@ -13,6 +13,7 @@ export function SurveysPage() {
 
   const schema = useMemo(() => defineCrudSchema<SurveyRecord>({
     rowKey: row => row.id,
+    enableEdit: false,
     createTitle: '新建问卷',
     editTitle: '编辑问卷',
     emptyText: '没有匹配的问卷',

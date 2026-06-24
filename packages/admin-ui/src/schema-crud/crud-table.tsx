@@ -33,7 +33,11 @@ export function CrudTable<T>({ schema, records, onEdit, refetch, onDelete }: Cru
       const message = typeof action.confirm === 'function' ? action.confirm(row) : action.confirm;
       if (!window.confirm(message)) return;
     }
-    await action.onClick(row, { refetch });
+    try {
+      await action.onClick(row, { refetch });
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : '操作失败');
+    }
   };
 
   columns.push({

@@ -63,7 +63,7 @@ Tailwind CSS 3 with a shared preset in `packages/config`. The preset defines the
 
 - **TypeScript strict** everywhere (`tsconfig.base.json`: `strict`, `moduleResolution: "Bundler"`, `noEmit`, `jsx: react-jsx`). Apps/packages extend this base.
 - Flat ESLint config (`eslint.config.js`) with `typescript-eslint` recommended. Unused vars are an **error** unless prefixed with `_` (`argsIgnorePattern`/`varsIgnorePattern: "^_"`).
-- Code style in this repo uses double quotes and no semicolons (see existing source).
+- Code style in this repo uses single quotes (ESLint `@stylistic/quotes: single`) and no semicolons.
 - `.omx`, `.CLAUDE.md`, `.AGENT.md` are gitignored.
 
 ## Gotchas
