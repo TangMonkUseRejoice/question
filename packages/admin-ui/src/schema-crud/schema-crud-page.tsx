@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import type { ReactNode } from "react"
-import { Button } from "@questionnaire/ui"
-import { PageHeader } from "../page"
-import { CrudFormDialog } from "./crud-form-dialog"
-import { CrudSearchBar } from "./crud-search-bar"
-import { CrudTable } from "./crud-table"
-import type { CrudSchema, PageResult } from "./schema-types"
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Button } from '@questionnaire/ui';
+import { PageHeader } from '../page';
+import { CrudFormDialog } from './crud-form-dialog';
+import { CrudSearchBar } from './crud-search-bar';
+import { CrudTable } from './crud-table';
+import type { CrudSchema, PageResult } from './schema-types';
 
 type SchemaCrudPageProps<T> = {
   schema: CrudSchema<T>
@@ -14,53 +14,54 @@ type SchemaCrudPageProps<T> = {
   headerActions?: ReactNode
 }
 
-const emptyPage = <T,>(): PageResult<T> => ({ records: [], total: 0, page: 1, pageSize: 10 })
+const emptyPage = <T, >(): PageResult<T> => ({ records: [], total: 0, page: 1, pageSize: 10 });
 
 export function SchemaCrudPage<T>({ schema, title, description, headerActions }: SchemaCrudPageProps<T>) {
-  const [search, setSearch] = useState<Record<string, string>>({})
-  const [page, setPage] = useState(1)
-  const [data, setData] = useState<PageResult<T>>(emptyPage<T>())
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [editing, setEditing] = useState<T | null>(null)
-  const reqId = useRef(0)
+  const [search, setSearch] = useState<Record<string, string>>({});
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<PageResult<T>>(emptyPage<T>());
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<T | null>(null);
+  const reqId = useRef(0);
 
   const load = useCallback(() => {
-    const id = reqId.current + 1
-    reqId.current = id
-    const controller = new AbortController()
-    setLoading(true)
-    setError(null)
+    const id = reqId.current + 1;
+    reqId.current = id;
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
     schema.api.list({ ...search, page, pageSize: schema.pageSize ?? 10 }, controller.signal)
-      .then(next => { if (reqId.current === id) setData(next) })
-      .catch(reason => { if (reqId.current === id && reason?.name !== "AbortError") setError(reason instanceof Error ? reason.message : "加载失败") })
-      .finally(() => { if (reqId.current === id) setLoading(false) })
-    return () => controller.abort()
-  }, [schema.api, search, page, schema.pageSize])
+      .then(next => { if (reqId.current === id) setData(next); })
+      .catch(reason => { if (reqId.current === id && reason?.name !== 'AbortError') setError(reason instanceof Error ? reason.message : '加载失败'); })
+      .finally(() => { if (reqId.current === id) setLoading(false); });
+    return () => controller.abort();
+  }, [schema.api, search, page, schema.pageSize]);
 
-  useEffect(() => load(), [load])
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => load(), [load]);
 
-  const refetch = useCallback(() => load(), [load])
+  const refetch = useCallback(() => load(), [load]);
 
-  const openCreate = () => { setEditing(null); setDialogOpen(true) }
-  const openEdit = (row: T) => { setEditing(row); setDialogOpen(true) }
+  const openCreate = () => { setEditing(null); setDialogOpen(true); };
+  const openEdit = (row: T) => { setEditing(row); setDialogOpen(true); };
 
   const handleSubmit = async (values: Record<string, unknown>) => {
-    if (editing) await schema.api.update(schema.rowKey(editing), values)
-    else await schema.api.create(values)
-    refetch()
-  }
+    if (editing) await schema.api.update(schema.rowKey(editing), values);
+    else await schema.api.create(values);
+    refetch();
+  };
 
   const handleDelete = async (row: T) => {
-    const message = schema.deleteConfirm ? schema.deleteConfirm(row) : "确认删除该记录？此操作不可恢复。"
-    if (!window.confirm(message)) return
-    try { await schema.api.remove(schema.rowKey(row)); refetch() }
-    catch (reason) { window.alert(reason instanceof Error ? reason.message : "删除失败") }
-  }
+    const message = schema.deleteConfirm ? schema.deleteConfirm(row) : '确认删除该记录？此操作不可恢复。';
+    if (!window.confirm(message)) return;
+    try { await schema.api.remove(schema.rowKey(row)); refetch(); }
+    catch (reason) { window.alert(reason instanceof Error ? reason.message : '删除失败'); }
+  };
 
-  const initialValues = (editing ?? {}) as Record<string, unknown>
-  const pageCount = Math.max(1, Math.ceil(data.total / (schema.pageSize ?? 10)))
+  const initialValues = (editing ?? {}) as Record<string, unknown>;
+  const pageCount = Math.max(1, Math.ceil(data.total / (schema.pageSize ?? 10)));
 
   return (
     <div className="space-y-5">
@@ -74,7 +75,7 @@ export function SchemaCrudPage<T>({ schema, title, description, headerActions }:
               <Button key={action.label} variant="outline" onClick={action.onClick}>{action.label}</Button>
             ))}
           </div>
-          {(schema.search ?? true) ? <CrudSearchBar fields={schema.fields} onSearch={next => { setPage(1); setSearch(next) }} /> : null}
+          {(schema.search ?? true) ? <CrudSearchBar fields={schema.fields} onSearch={next => { setPage(1); setSearch(next); }} /> : null}
         </div>
         {loading ? (
           <div className="py-10 text-center text-sm text-muted-foreground">正在加载...</div>
@@ -91,13 +92,13 @@ export function SchemaCrudPage<T>({ schema, title, description, headerActions }:
       </div>
       <CrudFormDialog
         open={dialogOpen}
-        mode={editing ? "edit" : "create"}
-        title={editing ? schema.editTitle ?? "编辑" : schema.createTitle ?? "新建"}
+        mode={editing ? 'edit' : 'create'}
+        title={editing ? schema.editTitle ?? '编辑' : schema.createTitle ?? '新建'}
         fields={schema.fields}
         initial={initialValues}
         onClose={() => setDialogOpen(false)}
         onSubmit={handleSubmit}
       />
     </div>
-  )
+  );
 }

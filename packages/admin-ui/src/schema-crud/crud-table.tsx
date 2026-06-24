@@ -1,8 +1,14 @@
-import { Button } from "@questionnaire/ui"
-import { ResourceTable, RowActions } from "../resource-table"
-import type { ResourceColumn } from "../resource-table"
-import { renderCell } from "./format"
-import type { CrudSchema, RowAction } from "./schema-types"
+import { Button } from '@questionnaire/ui';
+import { ResourceTable, RowActions } from '../resource-table';
+import type { ResourceColumn } from '../resource-table';
+import { renderCell } from './format';
+import type { CrudSchema, RowAction } from './schema-types';
+
+const toneClassMap: Record<string, string> = {
+  danger: 'text-destructive',
+  muted: 'text-muted-foreground'
+};
+const getToneClass = (tone?: string) => toneClassMap[tone ?? ''] ?? 'text-primary';
 
 type CrudTableProps<T> = {
   schema: CrudSchema<T>
@@ -18,22 +24,22 @@ export function CrudTable<T>({ schema, records, onEdit, refetch, onDelete }: Cru
     .map(field => ({
       key: field.name,
       title: field.label,
-      className: "px-4 py-3",
+      className: 'px-4 py-3',
       render: row => renderCell(field, row)
-    }))
+    }));
 
   const runAction = async (action: RowAction<T>, row: T) => {
     if (action.confirm) {
-      const message = typeof action.confirm === "function" ? action.confirm(row) : action.confirm
-      if (!window.confirm(message)) return
+      const message = typeof action.confirm === 'function' ? action.confirm(row) : action.confirm;
+      if (!window.confirm(message)) return;
     }
-    await action.onClick(row, { refetch })
-  }
+    await action.onClick(row, { refetch });
+  };
 
   columns.push({
-    key: "__actions",
-    title: "操作",
-    className: "px-4 py-3 whitespace-nowrap",
+    key: '__actions',
+    title: '操作',
+    className: 'px-4 py-3 whitespace-nowrap',
     render: row => (
       <RowActions>
         {(schema.enableEdit ?? true) ? <Button variant="ghost" className="h-8 px-2 text-primary" onClick={() => onEdit(row)}>编辑</Button> : null}
@@ -41,7 +47,7 @@ export function CrudTable<T>({ schema, records, onEdit, refetch, onDelete }: Cru
           <Button
             key={action.label}
             variant="ghost"
-            className={`h-8 px-2 ${action.tone === "danger" ? "text-destructive" : action.tone === "muted" ? "text-muted-foreground" : "text-primary"}`}
+            className={`h-8 px-2 ${getToneClass(action.tone)}`}
             onClick={() => runAction(action, row)}
           >
             {action.label}
@@ -50,7 +56,7 @@ export function CrudTable<T>({ schema, records, onEdit, refetch, onDelete }: Cru
         {(schema.enableDelete ?? true) ? <Button variant="ghost" className="h-8 px-2 text-destructive" onClick={() => onDelete(row)}>删除</Button> : null}
       </RowActions>
     )
-  })
+  });
 
-  return <ResourceTable records={records} columns={columns} getRowKey={schema.rowKey} emptyText={schema.emptyText} />
+  return <ResourceTable records={records} columns={columns} getRowKey={schema.rowKey} emptyText={schema.emptyText} />;
 }

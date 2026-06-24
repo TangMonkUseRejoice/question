@@ -1,15 +1,15 @@
-import type { ReactNode } from "react"
+import type { ReactNode } from 'react';
 
 export type SelectOption = { label: string; value: string }
 
-export type Tone = "success" | "warning" | "muted" | "info" | "danger"
+export type Tone = 'success' | 'warning' | 'muted' | 'info' | 'danger'
 
 export type CrudFormat =
-  | { type: "tag"; map: Record<string, [label: string, tone: Tone]> }
-  | { type: "enum"; map: Record<string, string> }
-  | { type: "date" }
+  | { type: 'tag'; map: Record<string, [label: string, tone: Tone]> }
+  | { type: 'enum'; map: Record<string, string> }
+  | { type: 'date' }
 
-export type CrudFieldType = "text" | "textarea" | "select" | "number" | "switch" | "date" | "dateRange"
+export type CrudFieldType = 'text' | 'textarea' | 'select' | 'number' | 'switch' | 'date' | 'dateRange'
 
 export type CrudField<T> = {
   name: keyof T & string
@@ -38,7 +38,7 @@ export type CrudApi<T> = {
 
 export type RowAction<T> = {
   label: string
-  tone?: "primary" | "danger" | "muted"
+  tone?: 'primary' | 'danger' | 'muted'
   visible?: (row: T) => boolean
   confirm?: string | ((row: T) => string)
   onClick: (row: T, ctx: { refetch: () => void }) => void | Promise<void>
@@ -66,5 +66,5 @@ export type CrudSchema<T> = {
 }
 
 export function defineCrudSchema<T>(config: CrudSchema<T>): CrudSchema<T> {
-  return config
+  return config;
 }
