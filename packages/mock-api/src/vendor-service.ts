@@ -41,7 +41,7 @@ export const updateVendor = (id: string, input: Partial<ModelVendor>): ModelVend
   Object.assign(vendor, {
     name: input.name?.trim() ?? vendor.name,
     slug: input.slug?.trim() ?? vendor.slug,
-    description: input.description?.trim() || undefined,
+    description: input.description !== undefined ? (input.description.trim() || undefined) : vendor.description,
     enabled: input.enabled ?? vendor.enabled,
     sort: input.sort ?? vendor.sort
   })
