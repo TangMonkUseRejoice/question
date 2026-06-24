@@ -5,3 +5,4 @@ export * from './vendor-service'
 export * from './model-data'
 export type * from './model-types'
 export * from "./model-service"
+export * from "./survey-service"
