@@ -3,10 +3,12 @@ import type {
   DashboardMetric,
   HeatRow,
   ModelItem,
+  QuestionConfig,
   ProfileRow,
   QuotaRow,
   ResponseRecord,
   SelectOption,
+  SurveySettings,
   SurveyRecord
 } from './types';
 
@@ -43,6 +45,11 @@ export const surveys: SurveyRecord[] = [
     id: 'model-intent',
     name: '北京智算云途模型意向调研',
     isDefault: true,
+    groups: [
+      { id: 'group-base', name: '基础信息', sort: 1 },
+      { id: 'group-intent', name: '综合意向', sort: 2 },
+      { id: 'group-contact', name: '联系方式', sort: 3 }
+    ],
     period: '2026-06-20 ~ 2026-07-10',
     status: 'running',
     participants: 248,
@@ -51,6 +58,11 @@ export const surveys: SurveyRecord[] = [
   {
     id: 'q1-satisfaction',
     name: '2026 Q1 模型满意度调研',
+    groups: [
+      { id: 'group-q1-base', name: '基础信息', sort: 1 },
+      { id: 'group-q1-satisfaction', name: '满意度反馈', sort: 2 },
+      { id: 'group-q1-contact', name: '联系方式', sort: 3 }
+    ],
     period: '2026-03-01 ~ 2026-03-15',
     status: 'ended',
     participants: 512,
@@ -59,6 +71,11 @@ export const surveys: SurveyRecord[] = [
   {
     id: 'private-deploy',
     name: '企业版私有化部署需求调研',
+    groups: [
+      { id: 'group-private-base', name: '基础信息', sort: 1 },
+      { id: 'group-private-demand', name: '私有化需求', sort: 2 },
+      { id: 'group-private-contact', name: '联系方式', sort: 3 }
+    ],
     period: '— ~ —',
     status: 'draft',
     participants: 0,
@@ -259,9 +276,19 @@ export const responseRecords: ResponseRecord[] = ([
   }
 ] satisfies ResponseRecordSeed[]).map(toResponseRecord);
 
+const DEFAULT_FIELD_OPTIONS: Record<string, string[]> = {
+  Token: ['0–1000mil/天', '1000–3000mil/天', '3000–6000mil/天', '6000–10000mil/天', '>10000mil/天'],
+  TPM: ['0–500万', '500–1000万', '1000–2000万', '2000–3000万', '>3000万'],
+  RPM: ['0–300', '300–500', '500–800', '>800'],
+  缓存能力: ['需要', '不需要', '不确定'],
+  场景: ['对话/客服', '代码', '内容生成', 'RAG/知识库', 'Agent', '数据处理', '其他']
+};
+
 export const modelItems: ModelItem[] = [
   {
     id: 'bce',
+    surveyId: 'model-intent',
+    sort: 1,
     series: 'BCE 系列',
     description: '高端旗舰 · Claude / GPT / Gemini 等',
     models: [
@@ -274,37 +301,128 @@ export const modelItems: ModelItem[] = [
       'gemini-2.5-pro'
     ],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力', '场景'],
+    fieldConfigs: buildDefaultFieldConfigs(['模型', 'Token', 'TPM', 'RPM', '缓存能力', '场景']),
     enabled: true
   },
   {
     id: 'deepseek',
+    surveyId: 'model-intent',
+    sort: 2,
     series: 'DeepSeek 系列',
     models: ['deepseek-v4-pro', 'deepseek-v4-flash', 'deepseek-v3.1', 'deepseek-r1'],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力'],
+    fieldConfigs: buildDefaultFieldConfigs(['模型', 'Token', 'TPM', 'RPM', '缓存能力']),
     enabled: true
   },
   {
     id: 'glm',
+    surveyId: 'model-intent',
+    sort: 3,
     series: 'GLM 系列（智谱）',
     models: ['glm-5.1', 'glm-5'],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力', '场景'],
+    fieldConfigs: buildDefaultFieldConfigs(['模型', 'Token', 'TPM', 'RPM', '缓存能力', '场景']),
     enabled: true
   },
   {
     id: 'qwen',
+    surveyId: 'model-intent',
+    sort: 4,
     series: 'Qwen 系列（阿里）',
     models: ['qwen3.7-max', 'qwen3.7-plus', 'qwen3.6-plus', 'qwen3.5-plus', 'qwen-plus'],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力', '场景'],
+    fieldConfigs: buildDefaultFieldConfigs(['模型', 'Token', 'TPM', 'RPM', '缓存能力', '场景']),
     enabled: true
   },
   {
     id: 'kimi',
+    surveyId: 'model-intent',
+    sort: 5,
     series: 'Kimi 系列（Moonshot）',
     models: ['kimi-k2.6', 'kimi-k2.5'],
     fields: ['模型', 'Token', 'TPM', 'RPM', '缓存能力'],
+    fieldConfigs: buildDefaultFieldConfigs(['模型', 'Token', 'TPM', 'RPM', '缓存能力']),
     enabled: true
   }
 ];
+
+export const questionConfigs: QuestionConfig[] = [
+  {
+    id: 'q-industry',
+    surveyId: 'model-intent',
+    groupId: 'group-base',
+    group: '基础信息',
+    title: '所属行业',
+    type: 'single',
+    options: ['互联网/AI应用', '企业服务SaaS', '金融', '教育', '政企', '其他'],
+    required: true,
+    enabled: true,
+    sort: 1
+  },
+  {
+    id: 'q-team-size',
+    surveyId: 'model-intent',
+    groupId: 'group-base',
+    group: '基础信息',
+    title: '团队规模',
+    type: 'single',
+    options: ['1-10人', '11-50人', '51-200人', '201-500人', '500人以上'],
+    required: true,
+    enabled: true,
+    sort: 2
+  },
+  {
+    id: 'q-suppliers',
+    surveyId: 'model-intent',
+    groupId: 'group-intent',
+    group: '综合意向',
+    title: '当前使用的模型供应商',
+    type: 'multiple',
+    options: ['OpenAI', 'Claude', 'Gemini', 'DeepSeek', '通义Qwen', '其他'],
+    required: false,
+    enabled: true,
+    sort: 3
+  },
+  {
+    id: 'q-scenario',
+    surveyId: 'model-intent',
+    groupId: 'group-intent',
+    group: '综合意向',
+    title: '主要使用场景',
+    type: 'text',
+    options: [],
+    required: true,
+    enabled: true,
+    sort: 4
+  },
+  {
+    id: 'q-contact',
+    surveyId: 'model-intent',
+    groupId: 'group-contact',
+    group: '联系方式',
+    title: '手机号或邮箱',
+    type: 'text',
+    options: [],
+    required: true,
+    enabled: true,
+    sort: 5
+  }
+];
+
+export const surveySettings: SurveySettings = {
+  requireContact: true,
+  requireVerifyCode: true,
+  identifyInviteLink: true
+};
+
+function buildDefaultFieldConfigs(fields: string[]) {
+  return fields.map(name => ({
+    name,
+    enabled: true,
+    required: ['模型', 'Token', 'TPM', 'RPM'].includes(name),
+    options: DEFAULT_FIELD_OPTIONS[name] ?? []
+  }));
+}
 
 export const dashboardMetrics: DashboardMetric[] = [
   { label: '候选模型系列', value: '7', subLabel: '候选模型数', subValue: '23' },

@@ -14,11 +14,18 @@ type SchemaCrudPageProps<T> = {
   title: string
   description?: string
   headerActions?: ReactNode
+  hideHeader?: boolean
 }
 
 const emptyPage = <T, >(): PageResult<T> => ({ records: [], total: 0, page: 1, pageSize: 10 });
 
-export function SchemaCrudPage<T>({ schema, title, description, headerActions }: SchemaCrudPageProps<T>) {
+export function SchemaCrudPage<T>({
+  schema,
+  title,
+  description,
+  headerActions,
+  hideHeader = false
+}: SchemaCrudPageProps<T>) {
   const [search, setSearch] = useState<Record<string, string>>({});
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PageResult<T>>(emptyPage<T>());
@@ -71,7 +78,7 @@ export function SchemaCrudPage<T>({ schema, title, description, headerActions }:
 
   return (
     <div className="space-y-5">
-      <PageHeader title={title} description={description} actions={headerActions} />
+      {hideHeader ? null : <PageHeader title={title} description={description} actions={headerActions} />}
       {error ? <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</div> : null}
       <div className="rounded-lg border bg-background p-4">
         <div className="mb-3 flex items-center justify-between gap-3">

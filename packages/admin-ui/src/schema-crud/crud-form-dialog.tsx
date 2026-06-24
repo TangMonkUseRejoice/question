@@ -1,7 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Check } from 'lucide-react';
 import {
-  Button, DatePicker, Input, Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-  Sheet, SheetContent, SheetHeader, SheetTitle, Textarea
+  Button,
+  DatePicker,
+  DateRangePicker,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  Textarea
 } from '@questionnaire/ui';
 import type { CrudField, SelectOption } from './schema-types';
 
@@ -26,6 +44,12 @@ const useAsyncOptions = (field: CrudField<unknown>): SelectOption[] => {
     return () => controller.abort();
   }, [field]);
   return options;
+};
+
+const toStringArray = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [];
+
+  return value.map(item => String(item));
 };
 
 function FieldControl<T>({ field, value, onChange }: {
@@ -63,6 +87,50 @@ function FieldControl<T>({ field, value, onChange }: {
       </Select>
     );
   }
+  if (type === 'multiSelect') {
+    const selected = toStringArray(value);
+    const selectedLabels = options
+      .filter(option => selected.includes(option.value))
+      .map(option => option.label);
+    const label = selectedLabels.length > 0 ? selectedLabels.join(' / ') : field.placeholder ?? '请选择';
+    const toggle = (next: string) => {
+      const exists = selected.includes(next);
+      const values = exists ? selected.filter(item => item !== next) : [...selected, next];
+      onChange(values);
+    };
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full justify-start overflow-hidden text-left font-normal"
+          >
+            <span className="truncate">{label}</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="max-h-72 w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto">
+          {options.map(option => {
+            const checked = selected.includes(option.value);
+
+            return (
+              <DropdownMenuItem
+                key={option.value}
+                onSelect={event => {
+                  event.preventDefault();
+                  toggle(option.value);
+                }}
+              >
+                <Check className={`size-4 ${checked ? 'opacity-100' : 'opacity-0'}`} />
+                <span>{option.label}</span>
+              </DropdownMenuItem>
+            );
+          })}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  }
   if (type === 'date') {
     return <DatePicker value={String(value ?? '')} placeholder={field.placeholder} onChange={next => onChange(next)} />;
   }
@@ -86,7 +154,8 @@ export function CrudFormDialog<T>({ open, mode, title, fields, initial, onClose,
     formFields.forEach(field => {
       if (field.type === 'dateRange') return;
       const value = values[field.name];
-      if (field.required && (value === undefined || value === null || value === '')) {
+      const emptyArray = Array.isArray(value) && value.length === 0;
+      if (field.required && (value === undefined || value === null || value === '' || emptyArray)) {
         nextErrors[field.name] = `请填写${field.label}`;
       }
     });
@@ -105,15 +174,14 @@ export function CrudFormDialog<T>({ open, mode, title, fields, initial, onClose,
         <SheetHeader><SheetTitle>{title}</SheetTitle></SheetHeader>
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {formFields.map(field => field.type === 'dateRange' && field.rangeKeys ? (
-            <div key={field.name} className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>{field.label} · 开始</Label>
-                <DatePicker value={String(values[field.rangeKeys[0]] ?? '')} onChange={next => setField(field.rangeKeys![0], next)} />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{field.label} · 截止</Label>
-                <DatePicker value={String(values[field.rangeKeys[1]] ?? '')} onChange={next => setField(field.rangeKeys![1], next)} />
-              </div>
+            <div key={field.name} className="space-y-1.5">
+              <Label>{field.label}</Label>
+              <DateRangePicker
+                start={String(values[field.rangeKeys[0]] ?? '')}
+                end={String(values[field.rangeKeys[1]] ?? '')}
+                placeholder={field.placeholder}
+                onChange={range => setValues(prev => ({ ...prev, [field.rangeKeys![0]]: range.start, [field.rangeKeys![1]]: range.end }))}
+              />
             </div>
           ) : (
             <div key={field.name} className="space-y-1.5">

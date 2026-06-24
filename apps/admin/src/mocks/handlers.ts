@@ -1,22 +1,32 @@
 import {
   createLibraryModel,
+  createModelItem,
+  createQuestionConfig,
   createSurvey,
   createVendor,
   duplicateSurvey,
   getDashboardFilters,
   getDashboardOverview,
   getResponseRecord,
+  getSurveySettings,
+  listSurveyGroups,
   listLibraryModels,
-  listModelItems,
   listResponseRecords,
   listSurveys,
   listVendors,
   publishSurvey,
+  queryModelItems,
+  queryQuestionConfigs,
   querySurveys,
   removeLibraryModel,
+  removeModelItem,
+  removeQuestionConfig,
   removeSurvey,
   removeVendor,
   updateLibraryModel,
+  updateModelItem,
+  updateQuestionConfig,
+  updateSurveySettings,
   updateSurvey,
   updateVendor
 } from '@questionnaire/mock-api';
@@ -74,10 +84,81 @@ export const handlers = [
     }));
   }),
 
-  http.get(apiPath(ADMIN_ENDPOINTS.modelItems), async () => {
+  http.get(apiPath(ADMIN_ENDPOINTS.modelItems), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    const url = new URL(request.url);
+
+    return ok(queryModelItems({
+      surveyId: url.searchParams.get('surveyId') ?? undefined,
+      keyword: url.searchParams.get('keyword') ?? undefined,
+      enabled: url.searchParams.get('enabled') ?? undefined,
+      page: toNumber(url.searchParams.get('page')),
+      pageSize: toNumber(url.searchParams.get('pageSize'))
+    }));
+  }),
+  http.post(apiPath(ADMIN_ENDPOINTS.modelItems), async ({ request }) => {
     await delay(MOCK_LATENCY_MS);
 
-    return ok(listModelItems());
+    return ok(createModelItem(await readBody(request)));
+  }),
+  http.put(apiPath(`${ADMIN_ENDPOINTS.modelItems}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(updateModelItem(idFromUrl(request, 'model-items'), await readBody(request)));
+  }),
+  http.delete(apiPath(`${ADMIN_ENDPOINTS.modelItems}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    removeModelItem(idFromUrl(request, 'model-items'));
+
+    return ok(null);
+  }),
+
+  http.get(apiPath(ADMIN_ENDPOINTS.questions), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    const url = new URL(request.url);
+
+    return ok(queryQuestionConfigs({
+      surveyId: url.searchParams.get('surveyId') ?? undefined,
+      keyword: url.searchParams.get('keyword') ?? undefined,
+      groupId: url.searchParams.get('groupId') ?? undefined,
+      enabled: url.searchParams.get('enabled') ?? undefined,
+      page: toNumber(url.searchParams.get('page')),
+      pageSize: toNumber(url.searchParams.get('pageSize'))
+    }));
+  }),
+  http.post(apiPath(ADMIN_ENDPOINTS.questions), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(createQuestionConfig(await readBody(request)));
+  }),
+  http.put(apiPath(`${ADMIN_ENDPOINTS.questions}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(updateQuestionConfig(idFromUrl(request, 'questions'), await readBody(request)));
+  }),
+  http.delete(apiPath(`${ADMIN_ENDPOINTS.questions}/:id`), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    removeQuestionConfig(idFromUrl(request, 'questions'));
+
+    return ok(null);
+  }),
+
+  http.get(apiPath(ADMIN_ENDPOINTS.surveySettings), async () => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(getSurveySettings());
+  }),
+  http.put(apiPath(ADMIN_ENDPOINTS.surveySettings), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+
+    return ok(updateSurveySettings(await readBody(request)));
+  }),
+
+  http.get(apiPath(ADMIN_ENDPOINTS.surveyGroups), async ({ request }) => {
+    await delay(MOCK_LATENCY_MS);
+    const url = new URL(request.url);
+
+    return ok(listSurveyGroups(url.searchParams.get('surveyId') ?? undefined));
   }),
 
   // 模型厂商

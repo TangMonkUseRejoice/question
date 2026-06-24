@@ -14,6 +14,7 @@ export function SheetTrigger(props: React.ComponentProps<typeof DialogPrimitive.
 export function SheetContent({
   className,
   children,
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
@@ -24,6 +25,15 @@ export function SheetContent({
           'fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l bg-background shadow-lg',
           className
         )}
+        onInteractOutside={event => {
+          // 嵌套的 Radix 浮层(下拉/Select/Popover)渲染在独立 Portal,DOM 不在抽屉内容子树里,
+          // 点击/关闭它们会被 Dialog 当成「点击外部」从而误关抽屉。命中浮层时阻止默认关闭。
+          const target = event.detail.originalEvent.target;
+          if (target instanceof Element && target.closest('[data-radix-popper-content-wrapper]')) {
+            event.preventDefault();
+          }
+          onInteractOutside?.(event);
+        }}
         {...props}
       >
         {children}

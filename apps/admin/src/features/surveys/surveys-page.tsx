@@ -22,6 +22,14 @@ export function SurveysPage() {
       { name: 'name', label: '问卷名称', type: 'text', required: true, searchable: true, cell: row => row.name },
       { name: 'period', label: '调研周期', type: 'dateRange', rangeKeys: ['start', 'end'], cell: row => row.period },
       {
+        name: 'groups',
+        label: '题目分组',
+        type: 'textarea',
+        required: true,
+        hideInTable: true,
+        placeholder: '每行一个分组，顺序即答题端展示顺序\n基础信息\n综合意向\n联系方式'
+      },
+      {
         name: 'status', label: '状态', type: 'select', searchable: true, hideInForm: true,
         format: { type: 'tag', map: { running: ['进行中', 'success'], ended: ['已结束', 'muted'], draft: ['草稿', 'warning'] } }
       },
@@ -30,7 +38,7 @@ export function SurveysPage() {
     ],
     api: {
       list: (query, signal) => fetchSurveyPage(query, { signal }),
-      create: input => createSurveyApi(input as { name: string; start?: string; end?: string }),
+      create: input => createSurveyApi(input as { name: string; start?: string; end?: string; groups?: unknown }),
       update: (id, input) => updateSurveyApi(id, input),
       remove: id => removeSurveyApi(id)
     },

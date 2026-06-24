@@ -4,9 +4,12 @@ import type {
   ModelItem,
   ModelVendor,
   PageResult,
+  QuestionConfig,
   ResponseQuery,
   ResponseRecord,
   SelectOption,
+  SurveyGroup,
+  SurveySettings,
   SurveyRecord
 } from '@questionnaire/mock-api';
 import { request } from './request';
@@ -32,6 +35,9 @@ export const ADMIN_ENDPOINTS = {
   responseRecordDetail: '/dashboard/responses/detail',
   surveys: '/surveys',
   modelItems: '/surveys/model-items',
+  questions: '/surveys/questions',
+  surveyGroups: '/surveys/groups',
+  surveySettings: '/surveys/settings',
   modelVendors: '/model-vendors',
   models: '/models'
 } as const;
@@ -100,10 +106,63 @@ export async function fetchSurveys(config: RequestConfig = {}): Promise<SurveyRe
  * 获取问卷配置模型项。
  */
 export function fetchModelItems(config: RequestConfig = {}): Promise<ModelItem[]> {
-  return request({
-    url: ADMIN_ENDPOINTS.modelItems,
-    signal: config.signal
-  });
+  return fetchModelItemPage({ pageSize: 100 }, config).then(page => page.records);
+}
+
+export function fetchModelItemPage(
+  query: Record<string, unknown>,
+  config: RequestConfig = {}
+): Promise<PageResult<ModelItem>> {
+  return request({ url: ADMIN_ENDPOINTS.modelItems, params: query, signal: config.signal });
+}
+
+export function createModelItemApi(input: Partial<ModelItem>): Promise<ModelItem> {
+  return request({ url: ADMIN_ENDPOINTS.modelItems, method: 'POST', body: input });
+}
+
+export function updateModelItemApi(id: string, input: Partial<ModelItem>): Promise<ModelItem> {
+  return request({ url: `${ADMIN_ENDPOINTS.modelItems}/${id}`, method: 'PUT', body: input });
+}
+
+export function removeModelItemApi(id: string): Promise<void> {
+  return request({ url: `${ADMIN_ENDPOINTS.modelItems}/${id}`, method: 'DELETE' });
+}
+
+export function fetchQuestionConfigPage(
+  query: Record<string, unknown>,
+  config: RequestConfig = {}
+): Promise<PageResult<QuestionConfig>> {
+  return request({ url: ADMIN_ENDPOINTS.questions, params: query, signal: config.signal });
+}
+
+export function createQuestionConfigApi(input: Partial<QuestionConfig>): Promise<QuestionConfig> {
+  return request({ url: ADMIN_ENDPOINTS.questions, method: 'POST', body: input });
+}
+
+export function updateQuestionConfigApi(
+  id: string,
+  input: Partial<QuestionConfig>
+): Promise<QuestionConfig> {
+  return request({ url: `${ADMIN_ENDPOINTS.questions}/${id}`, method: 'PUT', body: input });
+}
+
+export function removeQuestionConfigApi(id: string): Promise<void> {
+  return request({ url: `${ADMIN_ENDPOINTS.questions}/${id}`, method: 'DELETE' });
+}
+
+export function fetchSurveySettings(config: RequestConfig = {}): Promise<SurveySettings> {
+  return request({ url: ADMIN_ENDPOINTS.surveySettings, signal: config.signal });
+}
+
+export function updateSurveySettingsApi(input: Partial<SurveySettings>): Promise<SurveySettings> {
+  return request({ url: ADMIN_ENDPOINTS.surveySettings, method: 'PUT', body: input });
+}
+
+export function fetchSurveyGroups(
+  surveyId: string | undefined,
+  config: RequestConfig = {}
+): Promise<SurveyGroup[]> {
+  return request({ url: ADMIN_ENDPOINTS.surveyGroups, params: { surveyId }, signal: config.signal });
 }
 
 export function fetchVendors(query: Record<string, unknown>, config: RequestConfig = {}): Promise<PageResult<ModelVendor>> {
@@ -135,7 +194,9 @@ export function removeModelApi(id: string): Promise<void> {
 export function fetchSurveyPage(query: Record<string, unknown>, config: RequestConfig = {}): Promise<PageResult<SurveyRecord>> {
   return request({ url: ADMIN_ENDPOINTS.surveys, params: query, signal: config.signal });
 }
-export function createSurveyApi(input: { name: string; start?: string; end?: string }): Promise<SurveyRecord> {
+export function createSurveyApi(
+  input: { name: string; start?: string; end?: string; groups?: unknown }
+): Promise<SurveyRecord> {
   return request({ url: ADMIN_ENDPOINTS.surveys, method: 'POST', body: input });
 }
 export function updateSurveyApi(id: string, input: Partial<SurveyRecord>): Promise<SurveyRecord> {
@@ -159,8 +220,11 @@ export type {
   ModelItem,
   ModelVendor,
   PageResult,
+  QuestionConfig,
   ResponseQuery,
   ResponseRecord,
   SelectOption,
+  SurveyGroup,
+  SurveySettings,
   SurveyRecord
 };

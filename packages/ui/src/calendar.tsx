@@ -17,6 +17,7 @@ export function Calendar({
   captionLayout = 'dropdown',
   startMonth = new Date(2015, 0),
   endMonth = new Date(2035, 11),
+  components,
   ...props
 }: React.ComponentProps<typeof DayPicker>) {
   return (
@@ -43,8 +44,11 @@ export function Calendar({
         week: 'mt-1 flex w-full',
         day: 'size-8 p-0 text-center text-sm',
         day_button: dayButtonClass,
-        selected: 'rounded-md bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary',
-        today: 'rounded-md bg-accent text-accent-foreground',
+        selected: '[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary [&>button]:hover:text-primary-foreground',
+        range_start: 'rounded-l-md bg-accent',
+        range_middle: 'rounded-none bg-accent [&>button]:!bg-transparent [&>button]:!text-accent-foreground [&>button]:hover:!bg-accent/60',
+        range_end: 'rounded-r-md bg-accent',
+        today: '[&>button]:bg-accent [&>button]:text-accent-foreground',
         outside: 'text-muted-foreground opacity-50',
         disabled: 'text-muted-foreground opacity-50',
         hidden: 'invisible',
@@ -53,7 +57,8 @@ export function Calendar({
       components={{
         Chevron: ({ orientation }) => (orientation === 'left'
           ? <ChevronLeft className="size-4" />
-          : <ChevronRight className="size-4" />)
+          : <ChevronRight className="size-4" />),
+        ...components
       }}
       {...props}
     />

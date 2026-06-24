@@ -9,7 +9,15 @@ export type CrudFormat =
   | { type: 'enum'; map: Record<string, string> }
   | { type: 'date' }
 
-export type CrudFieldType = 'text' | 'textarea' | 'select' | 'number' | 'switch' | 'date' | 'dateRange'
+export type CrudFieldType =
+  | 'text'
+  | 'textarea'
+  | 'select'
+  | 'multiSelect'
+  | 'number'
+  | 'switch'
+  | 'date'
+  | 'dateRange'
 
 export type CrudField<T> = {
   name: keyof T & string

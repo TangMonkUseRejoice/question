@@ -20,5 +20,6 @@ export function renderCell<T>(field: CrudField<T>, row: T): ReactNode {
   const value = (row as Record<string, unknown>)[field.name];
   if (field.format) return renderFormat(field.format, value);
   if (value === undefined || value === null || value === '') return '—';
+  if (Array.isArray(value)) return value.length > 0 ? value.join(' / ') : '—';
   return String(value);
 }

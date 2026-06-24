@@ -1,4 +1,13 @@
-import { Badge, Button } from '@questionnaire/ui';
+import {
+  Badge,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '@questionnaire/ui';
 import type { ReactNode } from 'react';
 
 export type ResourceColumn<T> = {
@@ -16,35 +25,37 @@ type ResourceTableProps<T> = {
 }
 
 export function ResourceTable<T>({ records, columns, getRowKey, emptyText = '暂无数据' }: ResourceTableProps<T>) {
-  if (records.length === 0) {
-    return <div className="rounded-lg border bg-background p-10 text-center text-sm text-muted-foreground">{emptyText}</div>;
-  }
-
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full min-w-[760px] border-collapse text-sm">
-        <thead className="bg-muted/70 text-left text-muted-foreground">
-          <tr>
-            {columns.map(column => (
-              <th key={column.key} className={column.className ?? 'px-4 py-2 font-medium'}>
-                {column.title}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {records.map(record => (
-            <tr key={getRowKey(record)} className="border-t bg-background">
-              {columns.map(column => (
-                <td key={column.key} className={column.className ?? 'px-4 py-2 align-middle'}>
-                  {column.render(record)}
-                </td>
-              ))}
-            </tr>
+    <Table className="min-w-[760px]">
+      <TableHeader className="bg-muted/70">
+        <TableRow>
+          {columns.map(column => (
+            <TableHead key={column.key} className={column.className}>
+              {column.title}
+            </TableHead>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {records.length === 0 ? (
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={columns.length} className="h-48 text-center text-sm text-muted-foreground">
+              {emptyText}
+            </TableCell>
+          </TableRow>
+        ) : (
+          records.map(record => (
+            <TableRow key={getRowKey(record)}>
+              {columns.map(column => (
+                <TableCell key={column.key} className={column.className}>
+                  {column.render(record)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
   );
 }
 

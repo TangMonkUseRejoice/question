@@ -6,10 +6,17 @@ export type SurveyRecord = {
   id: string;
   name: string;
   isDefault?: boolean;
+  groups: SurveyGroup[];
   period: string;
   status: SurveyStatus;
   participants: number;
   createdAt: string;
+};
+
+export type SurveyGroup = {
+  id: string;
+  name: string;
+  sort: number;
 };
 
 export type ResponseRecord = {
@@ -56,11 +63,42 @@ export type UsageComparisonRow = {
 
 export type ModelItem = {
   id: string;
+  surveyId: string;
+  sort: number;
   series: string;
   description?: string;
   models: string[];
   fields: string[];
+  fieldConfigs: ModelFieldConfig[];
   enabled: boolean;
+};
+
+export type ModelFieldConfig = {
+  name: string;
+  enabled: boolean;
+  required: boolean;
+  options: string[];
+};
+
+export type QuestionType = 'single' | 'multiple' | 'text';
+
+export type QuestionConfig = {
+  id: string;
+  surveyId: string;
+  groupId: string;
+  group: string;
+  title: string;
+  type: QuestionType;
+  options: string[];
+  required: boolean;
+  enabled: boolean;
+  sort: number;
+};
+
+export type SurveySettings = {
+  requireContact: boolean;
+  requireVerifyCode: boolean;
+  identifyInviteLink: boolean;
 };
 
 export type DashboardMetric = {
